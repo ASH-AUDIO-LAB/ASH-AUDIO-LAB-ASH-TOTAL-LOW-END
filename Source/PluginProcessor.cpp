@@ -11,6 +11,114 @@ ASHTotalLowEndAudioProcessor::ASHTotalLowEndAudioProcessor()
 {
 }
 
+
+bool ASHTotalLowEndAudioProcessor::analyzeKickFile(const juce::File& audioFile)
+{
+    juce::AudioFormatManager formats;
+    formats.registerBasicFormats();
+    std::unique_ptr<juce::AudioFormatReader> reader(formats.createReaderFor(audioFile));
+    if (reader == nullptr || reader->lengthInSamples <= 0 || reader->sampleRate <= 0.0)
+        return false;
+
+    const int sampleCount = static_cast<int>(juce::jmin<int64>(
+        reader->lengthInSamples, static_cast<int64>(reader->sampleRate * 3.0)));
+    const int channels = juce::jlimit(1, 2, static_cast<int>(reader->numChannels));
+    juce::AudioBuffer<float> audio(channels, sampleCount);
+    audio.clear();
+    if (!reader->read(&audio, 0, sampleCount, 0, true, channels > 1))
+        return false;
+
+    std::vector<float> mono(static_cast<size_t>(sampleCount), 0.0f);
+    double sumSquares = 0.0;
+    float peak = 0.0f, transientPeak = 0.0f;
+    const int transientSamples = juce::jmin(sampleCount, static_cast<int>(reader->sampleRate * 0.08));
+    for (int i = 0; i < sampleCount; ++i)
+    {
+        float value = audio.getSample(0, i);
+        if (channels > 1)
+            value = 0.5f * (value + audio.getSample(1, i));
+        mono[static_cast<size_t>(i)] = value;
+        const float magnitude = std::abs(value);
+        peak = juce::jmax(peak, magnitude);
+        if (i < transientSamples) transientPeak = juce::jmax(transientPeak, magnitude);
+        sumSquares += static_cast<double>(value) * value;
+    }
+    const float rms = static_cast<float>(std::sqrt(sumSquares / juce::jmax(1, sampleCount)));
+    if (peak < 1.0e-5f || rms < 1.0e-6f) return false;
+
+    constexpr int decimation = 4;
+    const int analysisCount = sampleCount / decimation;
+    const double analysisRate = reader->sampleRate / decimation;
+    const int minLag = juce::jmax(2, static_cast<int>(analysisRate / 140.0));
+    const int maxLag = juce::jmin(analysisCount / 3, static_cast<int>(analysisRate / 35.0));
+    const int window = juce::jmin(analysisCount / 2, static_cast<int>(analysisRate * 0.22));
+    int bestLag = 0;
+    double bestCorrelation = 0.0;
+    for (int lag = minLag; lag <= maxLag; ++lag)
+    {
+        double corr = 0.0, energyA = 0.0, energyB = 0.0;
+        for (int i = 0; i < window; ++i)
+        {
+            const float a = mono[static_cast<size_t>(i * decimation)];
+            const float b = mono[static_cast<size_t>((i + lag) * decimation)];
+            corr += static_cast<double>(a) * b;
+            energyA += static_cast<double>(a) * a;
+            energyB += static_cast<double>(b) * b;
+        }
+        const double normalised = corr / std::sqrt(energyA * energyB + 1.0e-18);
+        if (normalised > bestCorrelation) { bestCorrelation = normalised; bestLag = lag; }
+    }
+    float estimatedHz = 52.0f;
+    if (bestLag > 0 && bestCorrelation > 0.18)
+        estimatedHz = static_cast<float>(analysisRate / bestLag);
+
+    const int frameSize = juce::jmax(1, static_cast<int>(reader->sampleRate * 0.02));
+    const int frameCount = sampleCount / frameSize;
+    float peakFrameRms = 0.0f;
+    std::vector<float> frameRms(static_cast<size_t>(frameCount), 0.0f);
+    for (int frame = 0; frame < frameCount; ++frame)
+    {
+        double energy = 0.0;
+        for (int i = 0; i < frameSize; ++i)
+        {
+            const float value = mono[static_cast<size_t>(frame * frameSize + i)];
+            energy += static_cast<double>(value) * value;
+        }
+        const float level = static_cast<float>(std::sqrt(energy / frameSize));
+        frameRms[static_cast<size_t>(frame)] = level;
+        if (frame < 5) peakFrameRms = juce::jmax(peakFrameRms, level);
+    }
+    int tailFrame = 0;
+    for (int frame = 2; frame < frameCount; ++frame)
+        if (frameRms[static_cast<size_t>(frame)] > peakFrameRms * 0.1f) tailFrame = frame;
+    const float decay = juce::jlimit(0.08f, 1.5f, juce::jmax(0.08f, tailFrame * 0.02f));
+    const float crest = peak / juce::jmax(rms, 1.0e-5f);
+    const float transientRatio = transientPeak / juce::jmax(peak, 1.0e-5f);
+    const float click = juce::jlimit(0.04f, 0.75f,
+        0.10f + 0.13f * juce::jlimit(0.0f, 4.0f, crest - 2.0f) + 0.22f * transientRatio);
+
+    auto setValue = [this](const char* id, float value)
+    {
+        if (auto* parameter = parameters.getParameter(id))
+            parameter->setValueNotifyingHost(parameter->getNormalisableRange().convertTo0to1(value));
+    };
+    const float kickHz = juce::jlimit(35.0f, 90.0f, estimatedHz);
+    setValue("kickTune", kickHz);
+    setValue("kickDecay", decay);
+    setValue("kickClick", click);
+    setValue("kickLevel", 0.82f);
+    setValue("subTune", juce::jlimit(25.0f, 80.0f, kickHz * 0.78f));
+    setValue("subLevel", 0.48f);
+    setValue("bassTune", juce::jlimit(35.0f, 180.0f, kickHz * 1.65f));
+    setValue("bassLevel", 0.16f);
+    setValue("bassHP", juce::jlimit(35.0f, 120.0f, kickHz * 0.78f));
+    setValue("bassLP", juce::jlimit(90.0f, 280.0f, kickHz * 3.4f));
+    setValue("duckAmount", 0.82f);
+    setValue("duckRelease", juce::jlimit(80.0f, 420.0f, decay * 260.0f));
+    setValue("kickLP", juce::jlimit(3500.0f, 16000.0f, 4500.0f + transientRatio * 9000.0f));
+    return true;
+}
+
 juce::AudioProcessorValueTreeState::ParameterLayout
 ASHTotalLowEndAudioProcessor::createParameterLayout()
 {
