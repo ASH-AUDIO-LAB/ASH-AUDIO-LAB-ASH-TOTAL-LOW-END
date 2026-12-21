@@ -12,7 +12,7 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
         "highRumbleLevel", "highRumbleTune", "duckAmount", "duckRelease", "drive", "output",
         "kickHP", "kickLP", "subHP", "subLP", "bassHP", "bassLP",
         "rumbleHP", "rumbleLP", "midRumbleHP", "midRumbleLP",
-        "highRumbleHP", "highRumbleLP", "mix", "eqLow", "eqLowMid", "eqHighMid", "eqHigh"
+        "highRumbleHP", "highRumbleLP", "mix", "eqLow", "eqLowMid", "eqHighMid", "eqHigh",\n        "kickDrive", "subDrive", "bassDrive", "rumbleDrive", "midRumbleDrive", "highRumbleDrive"
     };
     const std::array<const char*, controlCount> names {
         "KICK LEVEL", "KICK DECAY", "KICK CLICK", "KICK TUNE",
@@ -21,7 +21,7 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
         "HIGH RUMBLE", "HIGH RUMBLE TUNE", "AUTO DUCK", "DUCK RELEASE", "DRIVE", "OUTPUT",
         "KICK HP", "KICK LP", "SUB HP", "SUB LP", "BASS HP", "BASS LP",
         "LOW RUMBLE HP", "LOW RUMBLE LP", "MID RUMBLE HP", "MID RUMBLE LP",
-        "HIGH RUMBLE HP", "HIGH RUMBLE LP", "DRY / WET", "MASTER LOW", "MASTER LOW MID", "MASTER HIGH MID", "MASTER HIGH"
+        "HIGH RUMBLE HP", "HIGH RUMBLE LP", "DRY / WET", "MASTER LOW", "MASTER LOW MID", "MASTER HIGH MID", "MASTER HIGH",\n        "KICK DRIVE", "SUB DRIVE", "BASS DRIVE", "LOW RUMBLE DRIVE", "MID RUMBLE DRIVE", "HIGH RUMBLE DRIVE"
     };
 
     engineAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment>(
