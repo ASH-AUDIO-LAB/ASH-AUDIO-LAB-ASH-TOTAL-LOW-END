@@ -10,7 +10,10 @@ ASH Audio Lab — low-end instrument/effect for Ableton Live 12.
 - Stereo four-band parametric master EQ (low, low-mid, high-mid, high).
 - Internal kick-triggered ducking and dedicated stereo external sidechain input.
 - Adjustable sidechain release, drive/saturation, output and dry/wet blend.
-- Eight factory sound profiles plus controlled randomization.\n- Save/load user presets as portable `.ashpreset` files.\n- In-session A/B snapshots for fast sound comparison.\n- Independent saturation controls for kick, sub, bass, low rumble, mid rumble and high rumble.
+- 24 factory sound profiles spanning dry impact, deep sub, tribal drive, hypnotic rumble and industrial pressure.
+- Save/load user presets as portable `.ashpreset` files.
+- In-session A/B snapshots for fast sound comparison.
+- Independent saturation controls for kick, sub, bass, low rumble, mid rumble and high rumble.
 - Host transport/tempo synchronization with PPQ-based sample-position triggering.
 - APVTS state persistence for DAW project recall.
 - macOS AU and VST3 targets.
@@ -19,10 +22,13 @@ ASH Audio Lab — low-end instrument/effect for Ableton Live 12.
 
 Dark, hypnotic, deep and controlled low-end for underground techno. The sound design is original ASH Audio Lab material, not copies of other artists' recordings or presets.
 
-## Next development blocks
+## Factory library
 
-- Save/load user presets and A/B snapshots.
-- Per-layer envelopes, saturation, reverb, delay and modulation.
+The 24 factory profiles are original synthesis starting points, not samples or copies of third-party artists. Each profile configures kick body/decay/click, sub and bass tuning, rumble density, filtering, ducking and saturation. Use SAVE to build a personal `.ashpreset` collection; A/B snapshots are temporary within the current plug-in session.
+
+## Remaining validation
+
+- Per-layer envelopes, reverb, delay and modulation.
 - Audio analysis workflow: analyse an imported kick and generate complementary bass/rumble.
 - Editable chain generator and locked random variations.
 - CPU modes, oversampling options, automated DSP tests and multi-instance profiling.
