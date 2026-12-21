@@ -41,6 +41,8 @@ private:
     double subPhase = 0.0;
     double bassPhase = 0.0;
     double rumblePhase = 0.0;
+    double midRumblePhase = 0.0;
+    double highRumblePhase = 0.0;
     float kickEnvelope = 0.0f;
     float duckEnvelope = 0.0f;
     float kickPitchHz = 150.0f;
