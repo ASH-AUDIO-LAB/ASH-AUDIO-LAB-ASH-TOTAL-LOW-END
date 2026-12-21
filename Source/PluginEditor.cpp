@@ -164,7 +164,7 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
 
     presetSelector.onChange = [this]
     {
-        const std::array<const char*, 58> allIds {
+        const std::array<const char*, 65> allIds {
             "kickLevel", "kickDecay", "kickClick", "kickTune", "subLevel", "subTune",
             "bassLevel", "bassTune", "rumbleLevel", "rumbleTune", "midRumbleLevel", "midRumbleTune",
             "highRumbleLevel", "highRumbleTune", "duckAmount", "duckRelease", "drive", "output", "mix",
@@ -322,7 +322,7 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
     randomButton.onClick = [this]
     {
         juce::Random random;
-        const std::array<const char*, 52> ids {
+        const std::array<const char*, 59> ids {
             "kickLevel", "kickDecay", "kickClick", "kickTune", "subLevel", "subTune",
             "bassLevel", "bassTune", "rumbleLevel", "rumbleTune", "midRumbleLevel", "midRumbleTune",
             "highRumbleLevel", "highRumbleTune", "duckAmount", "duckRelease", "drive",
