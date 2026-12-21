@@ -1,0 +1,31 @@
+name: Build AU and VST3
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-macos:
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build AU and VST3
+        run: cmake --build build --config Release --parallel 2
+
+      - name: Upload plugin bundles
+        uses: actions/upload-artifact@v4
+        with:
+          name: ASH-TOTAL-LOW-END-macOS-AU-VST3
+          path: |
+            build/ASH_TOTAL_LOW_END_artefacts/Release/AU/ASH TOTAL LOW-END.component
+            build/ASH_TOTAL_LOW_END_artefacts/Release/VST3/ASH TOTAL LOW-END.vst3
+          if-no-files-found: error
+          retention-days: 14
