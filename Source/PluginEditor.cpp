@@ -46,7 +46,71 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
     randomButton.setColour(juce::TextButton::textColourOffId, juce::Colour(0xffe6e8eb));
     addAndMakeVisible(randomButton);
 
-    presetSelector.onChange = [this]
+
+    auto styleHeaderButton = [](juce::TextButton& button)
+    {
+        button.setColour(juce::TextButton::buttonColourId, juce::Colour(0xff292e35));
+        button.setColour(juce::TextButton::textColourOffId, juce::Colour(0xffe6e8eb));
+    };
+    for (auto* button : { &saveButton, &loadButton, &storeAButton, &storeBButton, &swapButton })
+    {
+        styleHeaderButton(*button);
+        addAndMakeVisible(*button);
+    }
+
+    saveButton.setTooltip("Save all current parameters as an ASH preset");
+    loadButton.setTooltip("Load an .ashpreset file");
+    storeAButton.setTooltip("Store the current sound in snapshot A");
+    storeBButton.setTooltip("Store the current sound in snapshot B");
+    swapButton.setTooltip("Recall the other stored snapshot");
+
+    saveButton.onClick = [this]
+    {
+        fileChooser = std::make_unique<juce::FileChooser>(
+            "Save ASH preset", juce::File::getSpecialLocation(juce::File::userDocumentsDirectory),
+            "*.ashpreset");
+        fileChooser->launchAsync(juce::FileBrowserComponent::saveMode
+                               | juce::FileBrowserComponent::canSelectFiles,
+            [this](const juce::FileChooser& chooser)
+            {
+                auto file = chooser.getResult();
+                if (file == juce::File{})
+                    return;
+                if (!file.hasFileExtension("ashpreset"))
+                    file = file.withFileExtension("ashpreset");
+                if (auto xml = processor.parameters.copyState().createXml())
+                    file.replaceWithText(xml->toString());
+            });
+    };
+
+    loadButton.onClick = [this]
+    {
+        fileChooser = std::make_unique<juce::FileChooser>(
+            "Load ASH preset", juce::File::getSpecialLocation(juce::File::userDocumentsDirectory),
+            "*.ashpreset");
+        fileChooser->launchAsync(juce::FileBrowserComponent::openMode
+                               | juce::FileBrowserComponent::canSelectFiles,
+            [this](const juce::FileChooser& chooser)
+            {
+                const auto file = chooser.getResult();
+                if (!file.existsAsFile())
+                    return;
+                if (auto xml = juce::XmlDocument::parse(file))
+                    if (xml->hasTagName(processor.parameters.state.getType()))
+                        processor.parameters.replaceState(juce::ValueTree::fromXml(*xml));
+            });
+    };
+
+    storeAButton.onClick = [this] { snapshotA = processor.parameters.copyState(); };
+    storeBButton.onClick = [this] { snapshotB = processor.parameters.copyState(); };
+    swapButton.onClick = [this]
+    {
+        if (snapshotA.isValid() && snapshotB.isValid())
+            std::swap(snapshotA, snapshotB);
+        if (snapshotA.isValid())
+            processor.parameters.replaceState(snapshotA.createCopy());
+    };
+\n    presetSelector.onChange = [this]
     {
         auto set = [this](const char* id, float value)
         {
