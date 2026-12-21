@@ -12,7 +12,8 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
         "highRumbleLevel", "highRumbleTune", "duckAmount", "duckRelease", "drive", "output",
         "kickHP", "kickLP", "subHP", "subLP", "bassHP", "bassLP",
         "rumbleHP", "rumbleLP", "midRumbleHP", "midRumbleLP",
-        "highRumbleHP", "highRumbleLP", "mix", "eqLow", "eqLowMid", "eqHighMid", "eqHigh",\n        "kickDrive", "subDrive", "bassDrive", "rumbleDrive", "midRumbleDrive", "highRumbleDrive"
+        "highRumbleHP", "highRumbleLP", "mix", "eqLow", "eqLowMid", "eqHighMid", "eqHigh",
+        "kickDrive", "subDrive", "bassDrive", "rumbleDrive", "midRumbleDrive", "highRumbleDrive"
     };
     const std::array<const char*, controlCount> names {
         "KICK LEVEL", "KICK DECAY", "KICK CLICK", "KICK TUNE",
@@ -21,7 +22,8 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
         "HIGH RUMBLE", "HIGH RUMBLE TUNE", "AUTO DUCK", "DUCK RELEASE", "DRIVE", "OUTPUT",
         "KICK HP", "KICK LP", "SUB HP", "SUB LP", "BASS HP", "BASS LP",
         "LOW RUMBLE HP", "LOW RUMBLE LP", "MID RUMBLE HP", "MID RUMBLE LP",
-        "HIGH RUMBLE HP", "HIGH RUMBLE LP", "DRY / WET", "MASTER LOW", "MASTER LOW MID", "MASTER HIGH MID", "MASTER HIGH",\n        "KICK DRIVE", "SUB DRIVE", "BASS DRIVE", "LOW RUMBLE DRIVE", "MID RUMBLE DRIVE", "HIGH RUMBLE DRIVE"
+        "HIGH RUMBLE HP", "HIGH RUMBLE LP", "DRY / WET", "MASTER LOW", "MASTER LOW MID", "MASTER HIGH MID", "MASTER HIGH",
+        "KICK DRIVE", "SUB DRIVE", "BASS DRIVE", "LOW RUMBLE DRIVE", "MID RUMBLE DRIVE", "HIGH RUMBLE DRIVE"
     };
 
     engineAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment>(
@@ -110,7 +112,8 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
         if (snapshotA.isValid())
             processor.parameters.replaceState(snapshotA.createCopy());
     };
-\n    presetSelector.onChange = [this]
+
+    presetSelector.onChange = [this]
     {
         auto set = [this](const char* id, float value)
         {
@@ -233,12 +236,17 @@ void ASHTotalLowEndAudioProcessorEditor::paint(juce::Graphics& g)
 void ASHTotalLowEndAudioProcessorEditor::resized()
 {
     engineButton.setBounds(getWidth() - 142, 28, 116, 28);
+    saveButton.setBounds(510, 64, 72, 24);
+    loadButton.setBounds(588, 64, 72, 24);
+    storeAButton.setBounds(666, 64, 82, 24);
+    storeBButton.setBounds(754, 64, 82, 24);
+    swapButton.setBounds(842, 64, 72, 24);
     presetSelector.setBounds(510, 28, 230, 28);
     randomButton.setBounds(750, 28, 130, 28);
-    constexpr int columns = 5;
+    constexpr int columns = 6;
     constexpr int rows = 7;
     const int left = 30;
-    const int top = 108;
+    const int top = 116;
     const int cellW = (getWidth() - 60) / columns;
     const int cellH = (getHeight() - 132) / rows;
     for (int i = 0; i < controlCount; ++i)
