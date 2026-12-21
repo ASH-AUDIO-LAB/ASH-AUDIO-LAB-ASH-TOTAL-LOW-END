@@ -8,14 +8,14 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
     const std::array<const char*, controlCount> ids {
         "kickLevel", "kickDecay", "kickClick", "kickTune",
         "subLevel", "subTune", "bassLevel", "bassTune",
-        "rumbleLevel", "rumbleTune", "duckAmount", "duckRelease",
-        "drive", "output"
+        "rumbleLevel", "rumbleTune", "midRumbleLevel", "midRumbleTune",
+        "highRumbleLevel", "highRumbleTune", "duckAmount", "duckRelease", "drive", "output"
     };
     const std::array<const char*, controlCount> names {
         "KICK LEVEL", "KICK DECAY", "KICK CLICK", "KICK TUNE",
         "SUB LEVEL", "SUB TUNE", "BASS LEVEL", "BASS TUNE",
-        "RUMBLE LEVEL", "RUMBLE TUNE", "AUTO DUCK", "DUCK RELEASE",
-        "DRIVE", "OUTPUT"
+        "RUMBLE LEVEL", "RUMBLE TUNE", "MID RUMBLE", "MID RUMBLE TUNE",
+        "HIGH RUMBLE", "HIGH RUMBLE TUNE", "AUTO DUCK", "DUCK RELEASE", "DRIVE", "OUTPUT"
     };
 
     engineAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment>(
@@ -71,7 +71,7 @@ void ASHTotalLowEndAudioProcessorEditor::resized()
 {
     engineButton.setBounds(getWidth() - 154, 28, 126, 28);
     constexpr int columns = 4;
-    constexpr int rows = 4;
+    constexpr int rows = 5;
     const int left = 34;
     const int top = 112;
     const int cellW = (getWidth() - 68) / columns;
