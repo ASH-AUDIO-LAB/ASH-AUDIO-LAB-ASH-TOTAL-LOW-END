@@ -74,3 +74,8 @@ Kick pitch-drop depth and sweep speed are now independent parameters. Shape the 
 ## Selectable saturation characters
 
 Choose between three global saturation curves: tube-style tanh, hard clipping, and a softer rational clipper. The selected character is shared by the master drive and all per-layer saturation stages, while each layer retains its own drive amount. The choice is stored with the plug-in state and presets.
+
+
+## External sidechain calibration
+
+The external sidechain now has independent threshold and sensitivity controls. Set the threshold to ignore bleed/noise from the trigger bus, then adjust sensitivity for the desired duck depth. The external sidechain still requires an Ableton Live sidechain route into the plug-in's dedicated sidechain input; internal kick ducking remains available separately.
