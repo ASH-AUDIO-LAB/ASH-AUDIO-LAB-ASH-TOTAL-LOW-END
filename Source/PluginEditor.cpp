@@ -131,6 +131,20 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
 
     presetSelector.onChange = [this]
     {
+        const std::array<const char*, 49> allIds {
+            "kickLevel", "kickDecay", "kickClick", "kickTune", "subLevel", "subTune",
+            "bassLevel", "bassTune", "rumbleLevel", "rumbleTune", "midRumbleLevel", "midRumbleTune",
+            "highRumbleLevel", "highRumbleTune", "duckAmount", "duckRelease", "drive", "output", "mix",
+            "eqLow", "eqLowMid", "eqHighMid", "eqHigh",
+            "kickHP", "kickLP", "subHP", "subLP", "bassHP", "bassLP", "rumbleHP", "rumbleLP",
+            "midRumbleHP", "midRumbleLP", "highRumbleHP", "highRumbleLP",
+            "kickDrive", "subDrive", "bassDrive", "rumbleDrive", "midRumbleDrive", "highRumbleDrive",
+            "kickDelay", "subDelay", "bassDelay", "rumbleDelay", "midRumbleDelay", "highRumbleDelay",
+            "delayTime", "delayFeedback"
+        };
+        for (const auto* id : allIds)
+            if (auto* parameter = processor.parameters.getParameter(id))
+                parameter->setValueNotifyingHost(parameter->getDefaultValue());
         auto set = [this](const char* id, float value)
         {
             if (auto* parameter = processor.parameters.getParameter(id))
@@ -275,10 +289,13 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
     randomButton.onClick = [this]
     {
         juce::Random random;
-        const std::array<const char*, 14> ids {
+        const std::array<const char*, 32> ids {
             "kickLevel", "kickDecay", "kickClick", "kickTune", "subLevel", "subTune",
-            "bassLevel", "bassTune", "rumbleLevel", "rumbleTune", "midRumbleLevel",
-            "highRumbleLevel", "drive", "duckAmount"
+            "bassLevel", "bassTune", "rumbleLevel", "rumbleTune", "midRumbleLevel", "midRumbleTune",
+            "highRumbleLevel", "highRumbleTune", "duckAmount", "duckRelease", "drive",
+            "kickHP", "kickLP", "subHP", "subLP", "bassHP", "bassLP",
+            "rumbleHP", "rumbleLP", "midRumbleHP", "midRumbleLP", "highRumbleHP", "highRumbleLP",
+            "kickDrive", "subDrive", "bassDrive"
         };
         for (const auto* id : ids)
             if (auto* parameter = processor.parameters.getParameter(id))
