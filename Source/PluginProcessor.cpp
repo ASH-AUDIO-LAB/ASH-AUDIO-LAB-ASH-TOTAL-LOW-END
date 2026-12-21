@@ -200,6 +200,8 @@ ASHTotalLowEndAudioProcessor::createParameterLayout()
     p.push_back(std::make_unique<Float>("kickPitchTime", "Kick Pitch Time", juce::NormalisableRange<float>(5.0f, 100.0f, 0.1f, 0.5f), 25.0f));
     p.push_back(std::make_unique<juce::AudioParameterChoice>("saturationMode", "Saturation Mode",
         juce::StringArray { "TUBE", "HARD CLIP", "SOFT CLIP" }, 0));
+    p.push_back(std::make_unique<Float>("sidechainThreshold", "Sidechain Threshold", juce::NormalisableRange<float>(0.0001f, 0.05f, 0.0001f, 0.35f), 0.003f));
+    p.push_back(std::make_unique<Float>("sidechainSensitivity", "Sidechain Sensitivity", juce::NormalisableRange<float>(0.5f, 20.0f, 0.1f, 0.5f), 5.0f));
     return { p.begin(), p.end() };
 }
 
@@ -453,7 +455,8 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
     auto sidechainBuffer = getBusBuffer(buffer, true, 1);
     const int sidechainChannels = sidechainBuffer.getNumChannels();
     const bool externalSidechainActive = sidechainChannels > 0;
-    constexpr float sidechainThreshold = 0.003f;
+    const float sidechainThreshold = parameters.getRawParameterValue("sidechainThreshold")->load();
+    const float sidechainSensitivity = parameters.getRawParameterValue("sidechainSensitivity")->load();
     const std::array<const char*, 6> hpIds {
         "kickHP", "subHP", "bassHP", "rumbleHP", "midRumbleHP", "highRumbleHP"
     };
@@ -497,7 +500,7 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
                     std::abs(sidechainBuffer.getSample(sc, i)));
         }
         const float externalTarget = sidechainPeak > sidechainThreshold
-            ? juce::jlimit(0.0f, 1.0f, (sidechainPeak - sidechainThreshold) * 5.0f)
+            ? juce::jlimit(0.0f, 1.0f, (sidechainPeak - sidechainThreshold) * sidechainSensitivity)
             : 0.0f;
         if (externalTarget > externalDuckEnvelope)
             externalDuckEnvelope = externalTarget;
