@@ -19,6 +19,7 @@ private:
     juce::ToggleButton engineButton { "ENGINE ON" };
     juce::ComboBox presetSelector;
     juce::TextButton randomButton { "RANDOMIZE" };
+    std::array<juce::ToggleButton, 6> layerLocks;
     juce::TextButton saveButton { "SAVE" };
     juce::TextButton loadButton { "LOAD" };
     juce::TextButton storeAButton { "STORE A" };
