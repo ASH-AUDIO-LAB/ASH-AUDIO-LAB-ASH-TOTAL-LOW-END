@@ -66,6 +66,17 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
     saturationSelector.setColour(juce::ComboBox::outlineColourId, juce::Colour(0xff343941));
     saturationAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment>(
         processor.parameters, "saturationMode", saturationSelector);
+    const std::array<const char*, 8> delaySyncNames {
+        "FREE", "1 BAR", "1/2", "1/4", "1/8", "1/8 DOTTED", "1/16", "1/8 TRIPLET"
+    };
+    for (size_t i = 0; i < delaySyncNames.size(); ++i)
+        delaySyncSelector.addItem(delaySyncNames[i], static_cast<int>(i) + 1);
+    delaySyncSelector.setColour(juce::ComboBox::backgroundColourId, juce::Colour(0xff171a1f));
+    delaySyncSelector.setColour(juce::ComboBox::textColourId, juce::Colour(0xffe6e8eb));
+    delaySyncSelector.setColour(juce::ComboBox::outlineColourId, juce::Colour(0xff343941));
+    delaySyncAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment>(
+        processor.parameters, "delaySync", delaySyncSelector);
+    addAndMakeVisible(delaySyncSelector);
     addAndMakeVisible(saturationSelector);
     presetSelector.setColour(juce::ComboBox::backgroundColourId, juce::Colour(0xff171a1f));
     presetSelector.setColour(juce::ComboBox::textColourId, juce::Colour(0xffe6e8eb));
@@ -413,6 +424,7 @@ void ASHTotalLowEndAudioProcessorEditor::resized()
     analyzeKickButton.setBounds(920, 64, 154, 24);
     presetSelector.setBounds(510, 28, 230, 28);
     saturationSelector.setBounds(886, 28, 188, 28);
+    delaySyncSelector.setBounds(920, 64, 154, 24);
     randomButton.setBounds(750, 28, 130, 28);
     for (size_t i = 0; i < layerLocks.size(); ++i)
         layerLocks[i].setBounds(28 + static_cast<int>(i) * 78, 88, 76, 18);
