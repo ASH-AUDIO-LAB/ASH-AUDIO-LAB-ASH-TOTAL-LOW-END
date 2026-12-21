@@ -17,6 +17,8 @@ private:
     std::array<juce::Label, controlCount> labels;
     std::array<std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>, controlCount> attachments;
     juce::ToggleButton engineButton { "ENGINE ON" };
+    juce::ComboBox presetSelector;
+    juce::TextButton randomButton { "RANDOMIZE" };
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> engineAttachment;
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ASHTotalLowEndAudioProcessorEditor)
 };
