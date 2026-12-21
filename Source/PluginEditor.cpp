@@ -4,7 +4,7 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
     ASHTotalLowEndAudioProcessor& p)
     : AudioProcessorEditor(&p), processor(p)
 {
-    setSize(1040, 760);
+    setSize(1040, 850);
     const std::array<const char*, controlCount> ids {
         "kickLevel", "kickDecay", "kickClick", "kickTune",
         "subLevel", "subTune", "bassLevel", "bassTune",
@@ -12,7 +12,7 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
         "highRumbleLevel", "highRumbleTune", "duckAmount", "duckRelease", "drive", "output",
         "kickHP", "kickLP", "subHP", "subLP", "bassHP", "bassLP",
         "rumbleHP", "rumbleLP", "midRumbleHP", "midRumbleLP",
-        "highRumbleHP", "highRumbleLP"
+        "highRumbleHP", "highRumbleLP", "mix"
     };
     const std::array<const char*, controlCount> names {
         "KICK LEVEL", "KICK DECAY", "KICK CLICK", "KICK TUNE",
@@ -21,7 +21,7 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
         "HIGH RUMBLE", "HIGH RUMBLE TUNE", "AUTO DUCK", "DUCK RELEASE", "DRIVE", "OUTPUT",
         "KICK HP", "KICK LP", "SUB HP", "SUB LP", "BASS HP", "BASS LP",
         "LOW RUMBLE HP", "LOW RUMBLE LP", "MID RUMBLE HP", "MID RUMBLE LP",
-        "HIGH RUMBLE HP", "HIGH RUMBLE LP"
+        "HIGH RUMBLE HP", "HIGH RUMBLE LP", "DRY / WET"
     };
 
     engineAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment>(
@@ -77,7 +77,7 @@ void ASHTotalLowEndAudioProcessorEditor::resized()
 {
     engineButton.setBounds(getWidth() - 154, 28, 126, 28);
     constexpr int columns = 5;
-    constexpr int rows = 6;
+    constexpr int rows = 7;
     const int left = 30;
     const int top = 108;
     const int cellW = (getWidth() - 60) / columns;
