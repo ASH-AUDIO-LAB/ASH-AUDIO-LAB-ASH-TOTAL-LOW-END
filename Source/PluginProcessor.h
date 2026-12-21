@@ -33,6 +33,7 @@ public:
     void setStateInformation(const void*, int) override;
 
     juce::AudioProcessorValueTreeState parameters;
+    bool analyzeKickFile(const juce::File& audioFile);
 
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
