@@ -204,6 +204,10 @@ ASHTotalLowEndAudioProcessor::createParameterLayout()
     p.push_back(std::make_unique<Float>("sidechainSensitivity", "Sidechain Sensitivity", juce::NormalisableRange<float>(0.5f, 20.0f, 0.1f, 0.5f), 5.0f));
     p.push_back(std::make_unique<juce::AudioParameterChoice>("delaySync", "Delay Sync",
         juce::StringArray { "FREE", "1 BAR", "1/2", "1/4", "1/8", "1/8 DOTTED", "1/16", "1/8 TRIPLET" }, 0));
+    const juce::StringArray chainModules { "BYPASS", "SATURATION", "LOW-PASS", "HIGH-PASS", "ECHO" };
+    for (int slot = 1; slot <= 4; ++slot)
+        p.push_back(std::make_unique<juce::AudioParameterChoice>(
+            "chainSlot" + juce::String(slot), "Chain Slot " + juce::String(slot), chainModules, 0));
     return { p.begin(), p.end() };
 }
 
@@ -219,6 +223,11 @@ void ASHTotalLowEndAudioProcessor::prepareToPlay(double sr, int)
     layerDelayWrite.fill(0);
     for (auto& delay : layerDelayBuffers)
         delay.assign(static_cast<size_t>(juce::jmax(1.0, sr * 1.1)), 0.0f);
+    for (auto& stage : chainDelayBuffers)
+        for (auto& channel : stage)
+            channel.assign(static_cast<size_t>(juce::jmax(1.0, sr * 1.1)), 0.0f);
+    for (auto& stage : chainDelayWrite) stage.fill(0);
+    for (auto& stage : chainFilterState) stage.fill(0.0f);
     filterHighInputState.fill(0.0f);
     filterHighOutputState.fill(0.0f);
     filterHighCoefficient.fill(0.0f);
@@ -441,6 +450,18 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
             && (layerLevels[layer] > 0.0001f || delaySend[layer] > 0.0001f || reverbSend[layer] > 0.0001f);
 
     const float output = parameters.getRawParameterValue("output")->load();
+    std::array<int, 4> chainModes {};
+    for (int stage = 0; stage < 4; ++stage)
+        chainModes[static_cast<size_t>(stage)] = static_cast<int>(parameters.getRawParameterValue(
+            ("chainSlot" + juce::String(stage + 1)).toRawUTF8())->load());
+    const int chainDelaySamples = juce::jlimit(1, static_cast<int>(sampleRateHz),
+        static_cast<int>(sampleRateHz * parameters.getRawParameterValue("delayTime")->load() * 0.001f));
+    const float chainFeedback = parameters.getRawParameterValue("delayFeedback")->load();
+    const float chainDrive = drive;
+    const float chainLowPassCoefficient = std::exp(-juce::MathConstants<float>::twoPi * 8500.0f
+                                                    / static_cast<float>(sampleRateHz));
+    const float chainHighPassCoefficient = std::exp(-juce::MathConstants<float>::twoPi * 35.0f
+                                                     / static_cast<float>(sampleRateHz));
     const float mix = parameters.getRawParameterValue("mix")->load();
     const std::array<const char*, 4> eqIds { "eqLow", "eqLowMid", "eqHighMid", "eqHigh" };
     const std::array<float, 4> eqFrequencies {{ 90.0f, 300.0f, 1800.0f, 8000.0f }};
@@ -582,6 +603,36 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
         {
             const float dry = buffer.getSample(ch, i);
             float mixed = dry + (wet - dry) * mix;
+            // Four genuinely serial, user-reorderable master-chain slots.
+            for (size_t stage = 0; stage < chainModes.size(); ++stage)
+            {
+                const int mode = chainModes[stage];
+                if (mode == 1) // Saturation
+                    mixed = std::tanh(mixed * (1.0f + chainDrive * 10.0f));
+                else if (mode == 2) // Low-pass
+                {
+                    auto& state = chainFilterState[stage][static_cast<size_t>(ch)];
+                    state += chainLowPassCoefficient * (mixed - state);
+                    mixed = state;
+                }
+                else if (mode == 3) // High-pass
+                {
+                    auto& state = chainFilterState[stage][static_cast<size_t>(ch)];
+                    state = chainHighPassCoefficient * (state + mixed - state);
+                    mixed -= state;
+                }
+                else if (mode == 4) // Echo
+                {
+                    auto& delay = chainDelayBuffers[stage][static_cast<size_t>(ch)];
+                    auto& write = chainDelayWrite[stage][static_cast<size_t>(ch)];
+                    const int size = static_cast<int>(delay.size());
+                    const int read = (write - chainDelaySamples + size) % size;
+                    const float delayed = delay[static_cast<size_t>(read)];
+                    delay[static_cast<size_t>(write)] = mixed + delayed * chainFeedback;
+                    mixed += delayed * 0.5f;
+                    write = (write + 1) % size;
+                }
+            }
             for (size_t band = 0; band < 4; ++band)
                 mixed = masterEq[band][static_cast<size_t>(ch)].processSample(mixed);
             buffer.setSample(ch, i, mixed);
