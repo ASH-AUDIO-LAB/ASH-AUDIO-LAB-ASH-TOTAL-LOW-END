@@ -64,3 +64,8 @@ A shared low-frequency oscillator now provides independent modulation depth for 
 ## Tempo-triggered layer envelopes
 
 Sub, bass and all three rumble layers have independent decay controls. Their envelopes retrigger on each host-transport beat, allowing short percussive low-end shapes or long overlapping tails. At the maximum decay setting they remain close to sustained voices. Kick decay remains independently controlled by its dedicated kick envelope.
+
+
+## Kick pitch-sweep design
+
+Kick pitch-drop depth and sweep speed are now independent parameters. Shape the initial downward frequency movement from a subtle weight shift to a hard transient dive, and tune how quickly it settles on the base frequency. This complements the existing kick tuning, click and decay controls.
