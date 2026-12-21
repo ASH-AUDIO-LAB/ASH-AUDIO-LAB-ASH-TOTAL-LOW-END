@@ -424,7 +424,7 @@ void ASHTotalLowEndAudioProcessorEditor::resized()
     analyzeKickButton.setBounds(920, 64, 154, 24);
     presetSelector.setBounds(510, 28, 230, 28);
     saturationSelector.setBounds(886, 28, 188, 28);
-    delaySyncSelector.setBounds(920, 64, 154, 24);
+    delaySyncSelector.setBounds(510, 88, 190, 24);
     randomButton.setBounds(750, 28, 130, 28);
     for (size_t i = 0; i < layerLocks.size(); ++i)
         layerLocks[i].setBounds(28 + static_cast<int>(i) * 78, 88, 76, 18);
