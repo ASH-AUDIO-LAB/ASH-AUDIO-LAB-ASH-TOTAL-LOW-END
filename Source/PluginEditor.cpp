@@ -81,6 +81,28 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
         button.setColour(juce::TextButton::buttonColourId, juce::Colour(0xff292e35));
         button.setColour(juce::TextButton::textColourOffId, juce::Colour(0xffe6e8eb));
     };
+
+    styleHeaderButton(analyzeKickButton);
+    analyzeKickButton.setTooltip("Analyze an external kick and build a complementary bass starting point");
+    addAndMakeVisible(analyzeKickButton);
+    analyzeKickButton.onClick = [this]
+    {
+        fileChooser = std::make_unique<juce::FileChooser>("Analyze external kick",
+            juce::File::getSpecialLocation(juce::File::userMusicDirectory),
+            "*.wav;*.aif;*.aiff;*.flac;*.ogg;*.mp3");
+        fileChooser->launchAsync(juce::FileBrowserComponent::openMode
+                               | juce::FileBrowserComponent::canSelectFiles,
+            [this](const juce::FileChooser& chooser)
+            {
+                const auto file = chooser.getResult();
+                if (file.existsAsFile())
+                {
+                    const bool ok = processor.analyzeKickFile(file);
+                    analyzeKickButton.setButtonText(ok ? "KICK ANALYZED" : "ANALYSIS FAILED");
+                }
+            });
+    };
+
     for (auto* button : { &saveButton, &loadButton, &storeAButton, &storeBButton, &swapButton })
     {
         styleHeaderButton(*button);
@@ -379,6 +401,7 @@ void ASHTotalLowEndAudioProcessorEditor::resized()
     storeAButton.setBounds(666, 64, 82, 24);
     storeBButton.setBounds(754, 64, 82, 24);
     swapButton.setBounds(842, 64, 72, 24);
+    analyzeKickButton.setBounds(920, 64, 154, 24);
     presetSelector.setBounds(510, 28, 230, 28);
     randomButton.setBounds(750, 28, 130, 28);
     for (size_t i = 0; i < layerLocks.size(); ++i)
