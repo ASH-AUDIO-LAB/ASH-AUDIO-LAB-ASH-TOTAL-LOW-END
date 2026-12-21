@@ -191,6 +191,11 @@ ASHTotalLowEndAudioProcessor::createParameterLayout()
     p.push_back(std::make_unique<Float>("rumbleMod", "Rumble Modulation", juce::NormalisableRange<float>(0.0f, 0.95f), 0.0f));
     p.push_back(std::make_unique<Float>("midRumbleMod", "Mid Rumble Modulation", juce::NormalisableRange<float>(0.0f, 0.95f), 0.0f));
     p.push_back(std::make_unique<Float>("highRumbleMod", "High Rumble Modulation", juce::NormalisableRange<float>(0.0f, 0.95f), 0.0f));
+    p.push_back(std::make_unique<Float>("subEnv", "Sub Envelope Decay", juce::NormalisableRange<float>(0.05f, 10.0f, 0.01f, 0.4f), 10.0f));
+    p.push_back(std::make_unique<Float>("bassEnv", "Bass Envelope Decay", juce::NormalisableRange<float>(0.05f, 10.0f, 0.01f, 0.4f), 10.0f));
+    p.push_back(std::make_unique<Float>("rumbleEnv", "Rumble Envelope Decay", juce::NormalisableRange<float>(0.05f, 10.0f, 0.01f, 0.4f), 10.0f));
+    p.push_back(std::make_unique<Float>("midRumbleEnv", "Mid Envelope Decay", juce::NormalisableRange<float>(0.05f, 10.0f, 0.01f, 0.4f), 10.0f));
+    p.push_back(std::make_unique<Float>("highRumbleEnv", "High Envelope Decay", juce::NormalisableRange<float>(0.05f, 10.0f, 0.01f, 0.4f), 10.0f));
     return { p.begin(), p.end() };
 }
 
@@ -202,6 +207,7 @@ void ASHTotalLowEndAudioProcessor::prepareToPlay(double sr, int)
     kickPhase = subPhase = bassPhase = rumblePhase = midRumblePhase = highRumblePhase = modulationPhase = 0.0;
     kickEnvelope = duckEnvelope = externalDuckEnvelope = 0.0f;
     filterLowState.fill(0.0f);
+    layerEnvelope.fill(1.0f);
     layerDelayWrite.fill(0);
     for (auto& delay : layerDelayBuffers)
         delay.assign(static_cast<size_t>(juce::jmax(1.0, sr * 1.1)), 0.0f);
@@ -365,6 +371,15 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
         static_cast<int>(sampleRateHz * parameters.getRawParameterValue("delayTime")->load() * 0.001f));
     const float layerDelayFeedback = parameters.getRawParameterValue("delayFeedback")->load();
     const float modulationRate = parameters.getRawParameterValue("modRate")->load();
+    const std::array<const char*, 5> envelopeIds {
+        "subEnv", "bassEnv", "rumbleEnv", "midRumbleEnv", "highRumbleEnv"
+    };
+    std::array<float, 5> envelopeCoefficients {};
+    for (size_t layer = 0; layer < envelopeCoefficients.size(); ++layer)
+    {
+        const float seconds = parameters.getRawParameterValue(envelopeIds[layer])->load();
+        envelopeCoefficients[layer] = std::exp(-1.0f / (static_cast<float>(sampleRateHz) * seconds));
+    }
     const std::array<const char*, 6> modulationIds {
         "kickMod", "subMod", "bassMod", "rumbleMod", "midRumbleMod", "highRumbleMod"
     };
@@ -479,19 +494,19 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
         {
             const float sub = processLayerDelay(1, std::tanh(processLayerFilter(1, nextSine(subPhase, subTune)) * (1.0f + layerDrive[1] * 12.0f)), delaySend[1], layerDelaySamples, layerDelayFeedback);
             layerSignal[1] = sub;
-            generated += sub * subLevel * modulatedLevel[1];
+            generated += sub * subLevel * modulatedLevel[1] * layerEnvelope[0];
         }
         if (layerActive[2])
         {
             const float bass = processLayerDelay(2, std::tanh(processLayerFilter(2, nextSine(bassPhase, bassTune)) * (1.0f + layerDrive[2] * 12.0f)), delaySend[2], layerDelaySamples, layerDelayFeedback);
             layerSignal[2] = bass;
-            generated += bass * bassLevel * modulatedLevel[2];
+            generated += bass * bassLevel * modulatedLevel[2] * layerEnvelope[1];
         }
         if (layerActive[3])
         {
             const float lowRumble = processLayerDelay(3, std::tanh(processLayerFilter(3, nextSine(rumblePhase, rumbleTune)) * (1.0f + layerDrive[3] * 12.0f)), delaySend[3], layerDelaySamples, layerDelayFeedback);
             layerSignal[3] = lowRumble;
-            generated += lowRumble * rumbleLevel * modulatedLevel[3];
+            generated += lowRumble * rumbleLevel * modulatedLevel[3] * layerEnvelope[2];
         }
         if (layerActive[4])
         {
@@ -499,7 +514,7 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
                 + 0.32f * std::sin(static_cast<float>(midRumblePhase * 1.503));
             const float midRumble = processLayerDelay(4, std::tanh(processLayerFilter(4, midSource) * (1.0f + layerDrive[4] * 12.0f)), delaySend[4], layerDelaySamples, layerDelayFeedback);
             layerSignal[4] = midRumble;
-            generated += midRumble * midRumbleLevel * 0.62f * modulatedLevel[4];
+            generated += midRumble * midRumbleLevel * 0.62f * modulatedLevel[4] * layerEnvelope[3];
         }
         if (layerActive[5])
         {
@@ -507,7 +522,7 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
                 + 0.22f * std::sin(static_cast<float>(highRumblePhase * 1.997));
             const float highRumble = processLayerDelay(5, std::tanh(processLayerFilter(5, highSource) * (1.0f + layerDrive[5] * 12.0f)), delaySend[5], layerDelaySamples, layerDelayFeedback);
             layerSignal[5] = highRumble;
-            generated += highRumble * highRumbleLevel * 0.42f * modulatedLevel[5];
+            generated += highRumble * highRumbleLevel * 0.42f * modulatedLevel[5] * layerEnvelope[4];
         }
 
         float reverbInput = 0.0f;
