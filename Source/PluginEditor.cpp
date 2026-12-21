@@ -169,8 +169,8 @@ void ASHTotalLowEndAudioProcessorEditor::paint(juce::Graphics& g)
 void ASHTotalLowEndAudioProcessorEditor::resized()
 {
     engineButton.setBounds(getWidth() - 142, 28, 116, 28);
-    presetSelector.setBounds(535, 28, 230, 28);
-    randomButton.setBounds(780, 28, 128, 28);
+    presetSelector.setBounds(510, 28, 230, 28);
+    randomButton.setBounds(750, 28, 130, 28);
     constexpr int columns = 5;
     constexpr int rows = 7;
     const int left = 30;
