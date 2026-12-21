@@ -4,18 +4,24 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
     ASHTotalLowEndAudioProcessor& p)
     : AudioProcessorEditor(&p), processor(p)
 {
-    setSize(820, 560);
+    setSize(1040, 760);
     const std::array<const char*, controlCount> ids {
         "kickLevel", "kickDecay", "kickClick", "kickTune",
         "subLevel", "subTune", "bassLevel", "bassTune",
         "rumbleLevel", "rumbleTune", "midRumbleLevel", "midRumbleTune",
-        "highRumbleLevel", "highRumbleTune", "duckAmount", "duckRelease", "drive", "output"
+        "highRumbleLevel", "highRumbleTune", "duckAmount", "duckRelease", "drive", "output",
+        "kickHP", "kickLP", "subHP", "subLP", "bassHP", "bassLP",
+        "rumbleHP", "rumbleLP", "midRumbleHP", "midRumbleLP",
+        "highRumbleHP", "highRumbleLP"
     };
     const std::array<const char*, controlCount> names {
         "KICK LEVEL", "KICK DECAY", "KICK CLICK", "KICK TUNE",
         "SUB LEVEL", "SUB TUNE", "BASS LEVEL", "BASS TUNE",
         "RUMBLE LEVEL", "RUMBLE TUNE", "MID RUMBLE", "MID RUMBLE TUNE",
-        "HIGH RUMBLE", "HIGH RUMBLE TUNE", "AUTO DUCK", "DUCK RELEASE", "DRIVE", "OUTPUT"
+        "HIGH RUMBLE", "HIGH RUMBLE TUNE", "AUTO DUCK", "DUCK RELEASE", "DRIVE", "OUTPUT",
+        "KICK HP", "KICK LP", "SUB HP", "SUB LP", "BASS HP", "BASS LP",
+        "LOW RUMBLE HP", "LOW RUMBLE LP", "MID RUMBLE HP", "MID RUMBLE LP",
+        "HIGH RUMBLE HP", "HIGH RUMBLE LP"
     };
 
     engineAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment>(
@@ -70,12 +76,12 @@ void ASHTotalLowEndAudioProcessorEditor::paint(juce::Graphics& g)
 void ASHTotalLowEndAudioProcessorEditor::resized()
 {
     engineButton.setBounds(getWidth() - 154, 28, 126, 28);
-    constexpr int columns = 4;
-    constexpr int rows = 5;
-    const int left = 34;
-    const int top = 112;
-    const int cellW = (getWidth() - 68) / columns;
-    const int cellH = (getHeight() - 142) / rows;
+    constexpr int columns = 5;
+    constexpr int rows = 6;
+    const int left = 30;
+    const int top = 108;
+    const int cellW = (getWidth() - 60) / columns;
+    const int cellH = (getHeight() - 132) / rows;
     for (int i = 0; i < controlCount; ++i)
     {
         const int col = i % columns;
@@ -83,6 +89,6 @@ void ASHTotalLowEndAudioProcessorEditor::resized()
         const int x = left + col * cellW;
         const int y = top + row * cellH;
         labels[static_cast<size_t>(i)].setBounds(x + 5, y, cellW - 10, 18);
-        sliders[static_cast<size_t>(i)].setBounds(x + 5, y + 16, cellW - 10, cellH - 20);
+        sliders[static_cast<size_t>(i)].setBounds(x + 5, y + 14, cellW - 10, cellH - 16);
     }
 }
