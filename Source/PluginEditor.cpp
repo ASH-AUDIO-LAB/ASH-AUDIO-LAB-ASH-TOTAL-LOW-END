@@ -39,6 +39,22 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
     presetSelector.addItem("06  TRIBAL DRIVE", 6);
     presetSelector.addItem("07  SUB PRESSURE", 7);
     presetSelector.addItem("08  RAW IMPACT", 8);
+    presetSelector.addItem("09  CONCRETE PULSE", 9);
+    presetSelector.addItem("10  VAULT PRESSURE", 10);
+    presetSelector.addItem("11  IRON FLOOR", 11);
+    presetSelector.addItem("12  DEEP TENSION", 12);
+    presetSelector.addItem("13  DRY MACHINE", 13);
+    presetSelector.addItem("14  SUB TERRAIN", 14);
+    presetSelector.addItem("15  DARK TRIBAL", 15);
+    presetSelector.addItem("16  HOLLOW IMPACT", 16);
+    presetSelector.addItem("17  HYPNOTIC GRID", 17);
+    presetSelector.addItem("18  RAW WAREHOUSE", 18);
+    presetSelector.addItem("19  DENSE RUMBLE", 19);
+    presetSelector.addItem("20  LOW CEILING", 20);
+    presetSelector.addItem("21  INDUSTRIAL AIR", 21);
+    presetSelector.addItem("22  BASS LOCK", 22);
+    presetSelector.addItem("23  NIGHT SHIFT", 23);
+    presetSelector.addItem("24  TOTAL PRESSURE", 24);
     presetSelector.setSelectedId(1, juce::dontSendNotification);
     presetSelector.setColour(juce::ComboBox::backgroundColourId, juce::Colour(0xff171a1f));
     presetSelector.setColour(juce::ComboBox::textColourId, juce::Colour(0xffe6e8eb));
@@ -171,6 +187,87 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
                 set("bassLevel", 0.12f); set("rumbleLevel", 0.08f); set("midRumbleLevel", 0.16f);
                 set("highRumbleLevel", 0.18f); set("drive", 0.48f); set("duckAmount", 0.72f);
                 set("kickLP", 16000.0f); break;
+            case 9:
+                set("kickLevel", 0.84f); set("kickDecay", 0.38f); set("kickClick", 0.16f);
+                set("kickTune", 51.0f); set("subLevel", 0.56f); set("subTune", 40.0f);
+                set("bassLevel", 0.18f); set("bassTune", 72.0f); set("rumbleLevel", 0.12f);
+                set("drive", 0.22f); set("duckAmount", 0.78f); set("kickDrive", 0.12f); break;
+            case 10:
+                set("kickLevel", 0.78f); set("kickDecay", 0.72f); set("kickClick", 0.08f);
+                set("kickTune", 44.0f); set("subLevel", 0.72f); set("subTune", 33.0f);
+                set("rumbleLevel", 0.32f); set("rumbleTune", 42.0f); set("rumbleLP", 130.0f);
+                set("drive", 0.18f); set("duckAmount", 0.90f); break;
+            case 11:
+                set("kickLevel", 0.92f); set("kickDecay", 0.30f); set("kickClick", 0.36f);
+                set("kickTune", 60.0f); set("subLevel", 0.38f); set("bassLevel", 0.20f);
+                set("bassTune", 88.0f); set("midRumbleLevel", 0.12f); set("drive", 0.48f);
+                set("kickDrive", 0.32f); set("bassDrive", 0.24f); break;
+            case 12:
+                set("kickLevel", 0.74f); set("kickDecay", 0.58f); set("kickTune", 47.0f);
+                set("subLevel", 0.60f); set("subTune", 37.0f); set("rumbleLevel", 0.26f);
+                set("rumbleTune", 46.0f); set("midRumbleLevel", 0.16f); set("duckAmount", 0.82f);
+                set("rumbleDrive", 0.18f); break;
+            case 13:
+                set("kickLevel", 0.90f); set("kickDecay", 0.26f); set("kickClick", 0.06f);
+                set("kickTune", 56.0f); set("subLevel", 0.46f); set("bassLevel", 0.10f);
+                set("bassTune", 74.0f); set("rumbleLevel", 0.02f); set("drive", 0.10f);
+                set("duckAmount", 0.64f); break;
+            case 14:
+                set("kickLevel", 0.70f); set("kickDecay", 0.82f); set("kickTune", 40.0f);
+                set("subLevel", 0.86f); set("subTune", 29.0f); set("subLP", 72.0f);
+                set("bassLevel", 0.04f); set("rumbleLevel", 0.16f); set("duckAmount", 0.94f);
+                set("subDrive", 0.10f); break;
+            case 15:
+                set("kickLevel", 0.78f); set("kickDecay", 0.42f); set("kickClick", 0.28f);
+                set("kickTune", 55.0f); set("subLevel", 0.46f); set("bassLevel", 0.20f);
+                set("bassTune", 92.0f); set("midRumbleLevel", 0.24f); set("highRumbleLevel", 0.12f);
+                set("duckAmount", 0.70f); break;
+            case 16:
+                set("kickLevel", 0.88f); set("kickDecay", 0.36f); set("kickClick", 0.44f);
+                set("kickTune", 64.0f); set("subLevel", 0.34f); set("bassLevel", 0.12f);
+                set("midRumbleLevel", 0.18f); set("highRumbleLevel", 0.22f);
+                set("drive", 0.42f); set("kickDrive", 0.28f); break;
+            case 17:
+                set("kickLevel", 0.76f); set("kickDecay", 0.50f); set("kickTune", 50.0f);
+                set("subLevel", 0.54f); set("bassLevel", 0.12f); set("rumbleLevel", 0.30f);
+                set("rumbleTune", 50.0f); set("midRumbleLevel", 0.20f); set("duckAmount", 0.76f);
+                set("rumbleLP", 180.0f); break;
+            case 18:
+                set("kickLevel", 0.86f); set("kickDecay", 0.34f); set("kickClick", 0.22f);
+                set("kickTune", 57.0f); set("subLevel", 0.42f); set("bassLevel", 0.16f);
+                set("rumbleLevel", 0.10f); set("midRumbleLevel", 0.18f); set("drive", 0.36f);
+                set("midRumbleDrive", 0.22f); break;
+            case 19:
+                set("kickLevel", 0.72f); set("kickDecay", 0.68f); set("kickTune", 43.0f);
+                set("subLevel", 0.62f); set("rumbleLevel", 0.40f); set("rumbleTune", 55.0f);
+                set("midRumbleLevel", 0.28f); set("highRumbleLevel", 0.08f);
+                set("rumbleLP", 220.0f); set("duckAmount", 0.86f); break;
+            case 20:
+                set("kickLevel", 0.80f); set("kickDecay", 0.60f); set("kickTune", 48.0f);
+                set("subLevel", 0.68f); set("subTune", 36.0f); set("rumbleLevel", 0.22f);
+                set("rumbleLP", 115.0f); set("midRumbleLevel", 0.04f); set("highRumbleLevel", 0.0f);
+                set("duckAmount", 0.88f); break;
+            case 21:
+                set("kickLevel", 0.78f); set("kickDecay", 0.44f); set("kickClick", 0.20f);
+                set("kickTune", 52.0f); set("subLevel", 0.50f); set("bassLevel", 0.14f);
+                set("rumbleLevel", 0.16f); set("midRumbleLevel", 0.20f); set("highRumbleLevel", 0.16f);
+                set("highRumbleHP", 340.0f); set("highRumbleDrive", 0.18f); break;
+            case 22:
+                set("kickLevel", 0.84f); set("kickDecay", 0.40f); set("kickTune", 54.0f);
+                set("subLevel", 0.58f); set("bassLevel", 0.30f); set("bassTune", 78.0f);
+                set("bassHP", 42.0f); set("bassLP", 180.0f); set("duckAmount", 0.84f);
+                set("bassDrive", 0.22f); break;
+            case 23:
+                set("kickLevel", 0.82f); set("kickDecay", 0.54f); set("kickClick", 0.12f);
+                set("kickTune", 46.0f); set("subLevel", 0.58f); set("subTune", 38.0f);
+                set("rumbleLevel", 0.28f); set("midRumbleLevel", 0.14f); set("drive", 0.24f);
+                set("duckAmount", 0.80f); break;
+            case 24:
+                set("kickLevel", 0.88f); set("kickDecay", 0.48f); set("kickClick", 0.30f);
+                set("kickTune", 53.0f); set("subLevel", 0.60f); set("bassLevel", 0.22f);
+                set("rumbleLevel", 0.24f); set("midRumbleLevel", 0.20f); set("highRumbleLevel", 0.10f);
+                set("drive", 0.38f); set("duckAmount", 0.86f); set("kickDrive", 0.18f);
+                set("subDrive", 0.12f); set("rumbleDrive", 0.18f); break;
             default: break;
         }
     };
