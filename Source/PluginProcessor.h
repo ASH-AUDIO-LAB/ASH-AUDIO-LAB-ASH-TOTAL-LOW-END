@@ -45,6 +45,7 @@ private:
     double highRumblePhase = 0.0;
     float kickEnvelope = 0.0f;
     float duckEnvelope = 0.0f;
+    float externalDuckEnvelope = 0.0f;
     float kickPitchHz = 150.0f;
     int64_t previousBeat = -1;
     juce::Random random;
