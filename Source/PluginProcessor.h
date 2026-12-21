@@ -64,6 +64,9 @@ private:
     std::array<int, 6> layerDelayWrite {};
     std::array<std::array<juce::dsp::IIR::Filter<float>, 2>, 4> masterEq;
     juce::Reverb layerReverb;
+    std::array<std::array<std::vector<float>, 2>, 4> chainDelayBuffers;
+    std::array<std::array<int, 2>, 4> chainDelayWrite {};
+    std::array<std::array<float, 2>, 4> chainFilterState {};
     std::array<float, 4> previousEqGain {{ 99.0f, 99.0f, 99.0f, 99.0f }};
     int64_t previousBeat = -1;
     double previousPpqPosition = -1.0;
