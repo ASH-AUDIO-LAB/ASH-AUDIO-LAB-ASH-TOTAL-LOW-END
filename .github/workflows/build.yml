@@ -2,7 +2,7 @@ name: Build AU and VST3
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, feature/low-end-engine-expansion ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:

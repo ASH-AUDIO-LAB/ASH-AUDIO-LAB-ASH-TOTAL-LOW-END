@@ -64,6 +64,15 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
     randomButton.setColour(juce::TextButton::textColourOffId, juce::Colour(0xffe6e8eb));
     addAndMakeVisible(randomButton);
 
+    const std::array<const char*, 6> lockNames { "LOCK KICK", "LOCK SUB", "LOCK BASS",
+                                                 "LOCK RUMBLE", "LOCK MID", "LOCK HIGH" };
+    for (size_t i = 0; i < layerLocks.size(); ++i)
+    {
+        layerLocks[i].setButtonText(lockNames[i]);
+        layerLocks[i].setColour(juce::ToggleButton::textColourId, juce::Colour(0xffc7cbd2));
+        layerLocks[i].setColour(juce::ToggleButton::tickColourId, juce::Colour(0xffd66a36));
+        addAndMakeVisible(layerLocks[i]);
+    }
 
     auto styleHeaderButton = [](juce::TextButton& button)
     {
@@ -289,17 +298,30 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
     randomButton.onClick = [this]
     {
         juce::Random random;
-        const std::array<const char*, 32> ids {
+        const std::array<const char*, 43> ids {
             "kickLevel", "kickDecay", "kickClick", "kickTune", "subLevel", "subTune",
             "bassLevel", "bassTune", "rumbleLevel", "rumbleTune", "midRumbleLevel", "midRumbleTune",
             "highRumbleLevel", "highRumbleTune", "duckAmount", "duckRelease", "drive",
             "kickHP", "kickLP", "subHP", "subLP", "bassHP", "bassLP",
             "rumbleHP", "rumbleLP", "midRumbleHP", "midRumbleLP", "highRumbleHP", "highRumbleLP",
-            "kickDrive", "subDrive", "bassDrive"
+            "kickDrive", "subDrive", "bassDrive", "rumbleDrive", "midRumbleDrive", "highRumbleDrive",
+            "kickDelay", "subDelay", "bassDelay", "rumbleDelay", "midRumbleDelay", "highRumbleDelay",
+            "delayTime", "delayFeedback"
+        };
+        auto isLocked = [this](const juce::String& id)
+        {
+            if (id.startsWith("kick")) return layerLocks[0].getToggleState();
+            if (id.startsWith("sub")) return layerLocks[1].getToggleState();
+            if (id.startsWith("bass")) return layerLocks[2].getToggleState();
+            if (id.startsWith("midRumble")) return layerLocks[4].getToggleState();
+            if (id.startsWith("highRumble")) return layerLocks[5].getToggleState();
+            if (id.startsWith("rumble")) return layerLocks[3].getToggleState();
+            return false;
         };
         for (const auto* id : ids)
-            if (auto* parameter = processor.parameters.getParameter(id))
-                parameter->setValueNotifyingHost(random.nextFloat());
+            if (!isLocked(id))
+                if (auto* parameter = processor.parameters.getParameter(id))
+                    parameter->setValueNotifyingHost(random.nextFloat());
         presetSelector.setSelectedId(0, juce::dontSendNotification);
     };
 
@@ -357,6 +379,8 @@ void ASHTotalLowEndAudioProcessorEditor::resized()
     swapButton.setBounds(842, 64, 72, 24);
     presetSelector.setBounds(510, 28, 230, 28);
     randomButton.setBounds(750, 28, 130, 28);
+    for (size_t i = 0; i < layerLocks.size(); ++i)
+        layerLocks[i].setBounds(28 + static_cast<int>(i) * 78, 88, 76, 18);
     constexpr int columns = 7;
     constexpr int rows = 7;
     const int left = 30;
