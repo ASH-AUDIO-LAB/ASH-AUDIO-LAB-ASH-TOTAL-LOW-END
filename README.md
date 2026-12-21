@@ -79,3 +79,8 @@ Choose between three global saturation curves: tube-style tanh, hard clipping, a
 ## External sidechain calibration
 
 The external sidechain now has independent threshold and sensitivity controls. Set the threshold to ignore bleed/noise from the trigger bus, then adjust sensitivity for the desired duck depth. The external sidechain still requires an Ableton Live sidechain route into the plug-in's dedicated sidechain input; internal kick ducking remains available separately.
+
+
+## Tempo-synchronised delay
+
+Layer delay can now run free in milliseconds or synchronise to host tempo using bar, half-note, quarter, eighth, dotted-eighth, sixteenth and eighth-note triplet divisions. If the host does not provide a valid tempo, the engine falls back to the free delay-time value. Each layer retains its independent delay send and shared feedback setting.
