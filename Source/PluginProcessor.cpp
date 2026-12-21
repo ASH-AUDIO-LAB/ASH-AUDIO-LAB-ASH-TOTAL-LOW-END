@@ -5,6 +5,7 @@
 ASHTotalLowEndAudioProcessor::ASHTotalLowEndAudioProcessor()
     : AudioProcessor(BusesProperties()
         .withInput("Input", juce::AudioChannelSet::stereo(), true)
+        .withInput("Sidechain", juce::AudioChannelSet::stereo(), true)
         .withOutput("Output", juce::AudioChannelSet::stereo(), true)),
       parameters(*this, nullptr, "ASH_PARAMETERS", createParameterLayout())
 {
@@ -42,7 +43,7 @@ void ASHTotalLowEndAudioProcessor::prepareToPlay(double sr, int)
 {
     sampleRateHz = sr;
     kickPhase = subPhase = bassPhase = rumblePhase = midRumblePhase = highRumblePhase = 0.0;
-    kickEnvelope = duckEnvelope = 0.0f;
+    kickEnvelope = duckEnvelope = externalDuckEnvelope = 0.0f;
     previousBeat = -1;
 }
 
@@ -50,8 +51,13 @@ void ASHTotalLowEndAudioProcessor::releaseResources() {}
 
 bool ASHTotalLowEndAudioProcessor::isBusesLayoutSupported(const BusesLayout& layouts) const
 {
-    return layouts.getMainInputChannelSet() == juce::AudioChannelSet::stereo()
-        && layouts.getMainOutputChannelSet() == juce::AudioChannelSet::stereo();
+    const auto mainIn = layouts.getMainInputChannelSet();
+    const auto mainOut = layouts.getMainOutputChannelSet();
+    const auto sidechain = layouts.getChannelSet(true, 1);
+    return mainIn == juce::AudioChannelSet::stereo()
+        && mainOut == juce::AudioChannelSet::stereo()
+        && (sidechain.isDisabled() || sidechain == juce::AudioChannelSet::mono()
+            || sidechain == juce::AudioChannelSet::stereo());
 }
 
 float ASHTotalLowEndAudioProcessor::nextSine(double& phase, float frequency)
@@ -131,6 +137,11 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
     const float output = parameters.getRawParameterValue("output")->load();
     const float duckCoefficient = std::exp(-1.0f /
         (static_cast<float>(sampleRateHz) * releaseMs * 0.001f));
+    auto sidechainBuffer = getBusBuffer(buffer, true, 1);
+    const int sidechainChannels = sidechainBuffer.getNumChannels();
+    const bool externalSidechainActive = isBusEnabled(true, 1) && sidechainChannels > 0;
+    constexpr float sidechainThreshold = 0.003f;
+    const float sidechainAttack = 0.0f;
 
     for (int i = 0; i < numSamples; ++i)
     {
@@ -144,7 +155,23 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
         else
             duckEnvelope *= duckCoefficient;
 
-        const float lowDuck = 1.0f - duckAmount * duckEnvelope;
+        float sidechainPeak = 0.0f;
+        if (externalSidechainActive)
+        {
+            for (int sc = 0; sc < sidechainChannels; ++sc)
+                sidechainPeak = juce::jmax(sidechainPeak,
+                    std::abs(sidechainBuffer.getSample(sc, i)));
+        }
+        const float externalTarget = sidechainPeak > sidechainThreshold
+            ? juce::jlimit(0.0f, 1.0f, (sidechainPeak - sidechainThreshold) * 5.0f)
+            : 0.0f;
+        if (externalTarget > externalDuckEnvelope)
+            externalDuckEnvelope = externalTarget;
+        else
+            externalDuckEnvelope *= duckCoefficient;
+
+        const float combinedDuck = juce::jmax(duckEnvelope, externalDuckEnvelope);
+        const float lowDuck = 1.0f - duckAmount * combinedDuck;
         float generated = 0.0f;
         if (enabled)
         {
