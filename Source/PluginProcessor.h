@@ -50,6 +50,7 @@ private:
     double midRumblePhase = 0.0;
     double highRumblePhase = 0.0;
     double modulationPhase = 0.0;
+    std::array<float, 5> layerEnvelope {{ 1.0f, 1.0f, 1.0f, 1.0f, 1.0f }};
     float kickEnvelope = 0.0f;
     float duckEnvelope = 0.0f;
     float externalDuckEnvelope = 0.0f;
