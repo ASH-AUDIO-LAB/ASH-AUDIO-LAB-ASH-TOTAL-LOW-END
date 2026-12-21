@@ -53,6 +53,12 @@ ASHTotalLowEndAudioProcessor::createParameterLayout()
     p.push_back(std::make_unique<Float>("midRumbleLP", "Mid Rumble LP", juce::NormalisableRange<float>(200.0f, 20000.0f, 1.0f, 0.35f), 20000.0f));
     p.push_back(std::make_unique<Float>("highRumbleHP", "High Rumble HP", juce::NormalisableRange<float>(20.0f, 2000.0f, 1.0f, 0.35f), 20.0f));
     p.push_back(std::make_unique<Float>("highRumbleLP", "High Rumble LP", juce::NormalisableRange<float>(200.0f, 20000.0f, 1.0f, 0.35f), 20000.0f));
+    p.push_back(std::make_unique<Float>("kickDrive", "Kick Saturation", juce::NormalisableRange<float>(0.0f, 1.0f), 0.0f));
+    p.push_back(std::make_unique<Float>("subDrive", "Sub Saturation", juce::NormalisableRange<float>(0.0f, 1.0f), 0.0f));
+    p.push_back(std::make_unique<Float>("bassDrive", "Bass Saturation", juce::NormalisableRange<float>(0.0f, 1.0f), 0.0f));
+    p.push_back(std::make_unique<Float>("rumbleDrive", "Low Rumble Saturation", juce::NormalisableRange<float>(0.0f, 1.0f), 0.0f));
+    p.push_back(std::make_unique<Float>("midRumbleDrive", "Mid Rumble Saturation", juce::NormalisableRange<float>(0.0f, 1.0f), 0.0f));
+    p.push_back(std::make_unique<Float>("highRumbleDrive", "High Rumble Saturation", juce::NormalisableRange<float>(0.0f, 1.0f), 0.0f));
     return { p.begin(), p.end() };
 }
 
@@ -191,7 +197,7 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
     const float highRumbleTune = parameters.getRawParameterValue("highRumbleTune")->load();
     const float duckAmount = parameters.getRawParameterValue("duckAmount")->load();
     const float releaseMs = parameters.getRawParameterValue("duckRelease")->load();
-    const float drive = parameters.getRawParameterValue("drive")->load();
+    const float drive = parameters.getRawParameterValue("drive")->load();\n    const std::array<const char*, 6> layerDriveIds { "kickDrive", "subDrive", "bassDrive", "rumbleDrive", "midRumbleDrive", "highRumbleDrive" };\n    std::array<float, 6> layerDrive {};\n    for (size_t layer = 0; layer < layerDrive.size(); ++layer)\n        layerDrive[layer] = parameters.getRawParameterValue(layerDriveIds[layer])->load();
     const float output = parameters.getRawParameterValue("output")->load();
     const float mix = parameters.getRawParameterValue("mix")->load();
     const std::array<const char*, 4> eqIds { "eqLow", "eqLowMid", "eqHighMid", "eqHigh" };
@@ -242,7 +248,7 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
             kickEnvelope = 1.0f;
 
         const float rawKick = enabled ? nextKickSample(kickBaseFrequency, kickClickAmount, kickDecaySeconds) * kickLevel : 0.0f;
-        const float kick = enabled ? processLayerFilter(0, rawKick) : 0.0f;
+        const float kickFiltered = enabled ? processLayerFilter(0, rawKick) : 0.0f;\n        const float kick = std::tanh(kickFiltered * (1.0f + layerDrive[0] * 12.0f));
         const float duckTarget = std::abs(kick) > 0.025f ? 1.0f : 0.0f;
         if (duckTarget > duckEnvelope)
             duckEnvelope = duckTarget;
@@ -269,15 +275,15 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
         float generated = 0.0f;
         if (enabled)
         {
-            const float sub = processLayerFilter(1, nextSine(subPhase, subTune));
-            const float bass = processLayerFilter(2, nextSine(bassPhase, bassTune));
-            const float lowRumble = processLayerFilter(3, nextSine(rumblePhase, rumbleTune));
+            const float sub = std::tanh(processLayerFilter(1, nextSine(subPhase, subTune)) * (1.0f + layerDrive[1] * 12.0f));
+            const float bass = std::tanh(processLayerFilter(2, nextSine(bassPhase, bassTune)) * (1.0f + layerDrive[2] * 12.0f));
+            const float lowRumble = std::tanh(processLayerFilter(3, nextSine(rumblePhase, rumbleTune)) * (1.0f + layerDrive[3] * 12.0f));
             const float midSource = nextSine(midRumblePhase, midRumbleTune)
                 + 0.32f * std::sin(static_cast<float>(midRumblePhase * 1.503));
-            const float midRumble = processLayerFilter(4, midSource);
+            const float midRumble = std::tanh(processLayerFilter(4, midSource) * (1.0f + layerDrive[4] * 12.0f));
             const float highSource = nextSine(highRumblePhase, highRumbleTune)
                 + 0.22f * std::sin(static_cast<float>(highRumblePhase * 1.997));
-            const float highRumble = processLayerFilter(5, highSource);
+            const float highRumble = std::tanh(processLayerFilter(5, highSource) * (1.0f + layerDrive[5] * 12.0f));
             generated += sub * subLevel;
             generated += bass * bassLevel;
             generated += lowRumble * rumbleLevel;
