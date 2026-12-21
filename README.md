@@ -49,3 +49,8 @@ cmake --build build --config Release
 ## Verification
 
 GitHub Actions builds the AU and VST3 bundles on macOS 15, checks that both bundles exist, and uploads them as an artifact when the build succeeds. A source commit is not a verified installer; use only the artifact from a successful run.
+
+
+## External kick analysis and complementary bass
+
+Use **ANALYZE KICK + BASS** to load a kick audio file (WAV, AIFF, FLAC, OGG or MP3). Offline analysis estimates dominant low-frequency pitch, transient strength and decay, then sets the kick controls and creates a complementary sub/bass starting point with frequency separation and ducking. This is an analysis-assisted starting point, not source separation or automatic stem extraction; audition and fine-tune the result in context.
