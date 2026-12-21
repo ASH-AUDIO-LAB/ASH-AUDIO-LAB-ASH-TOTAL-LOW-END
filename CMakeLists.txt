@@ -13,12 +13,18 @@ FetchContent_Declare(JUCE
 )
 FetchContent_MakeAvailable(JUCE)
 
+if(APPLE)
+    set(ASH_PLUGIN_FORMATS AU VST3)
+else()
+    set(ASH_PLUGIN_FORMATS VST3)
+endif()
+
 juce_add_plugin(ASH_TOTAL_LOW_END
     COMPANY_NAME "ASH Audio Lab"
     BUNDLE_ID "audio.ash.total-low-end"
     PLUGIN_MANUFACTURER_CODE ASHL
     PLUGIN_CODE ATLE
-    FORMATS AU VST3
+    FORMATS ${ASH_PLUGIN_FORMATS}
     PRODUCT_NAME "ASH TOTAL LOW-END"
     IS_SYNTH FALSE
     NEEDS_MIDI_INPUT FALSE
