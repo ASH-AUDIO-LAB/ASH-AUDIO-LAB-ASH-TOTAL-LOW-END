@@ -10,6 +10,7 @@ ASH Audio Lab — low-end instrument/effect for Ableton Live 12.
 - Stereo four-band parametric master EQ (low, low-mid, high-mid, high).
 - Internal kick-triggered ducking and dedicated stereo external sidechain input.
 - Adjustable sidechain release, drive/saturation, output and dry/wet blend.
+- CPU-aware voice gating: layers at zero level are skipped completely, while active delay sends keep their voice running.
 - 24 factory sound profiles spanning dry impact, deep sub, tribal drive, hypnotic rumble and industrial pressure.
 - Save/load user presets as portable `.ashpreset` files.
 - In-session A/B snapshots for fast sound comparison.
@@ -32,7 +33,7 @@ The 24 factory profiles are original synthesis starting points, not samples or c
 - Per-layer envelopes, reverb, delay and modulation.
 - Audio analysis workflow: analyse an imported kick and generate complementary bass/rumble.
 - Editable chain generator and locked random variations.
-- CPU modes, oversampling options, automated DSP tests and multi-instance profiling.
+- Selectable ECO / NORMAL / HIGH / RENDER quality modes, oversampling options, automated DSP tests and multi-instance profiling.
 - Final AU/VST3 validation in Ableton Live 12.
 
 ## Build
