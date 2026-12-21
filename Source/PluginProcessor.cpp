@@ -152,10 +152,10 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
             generated += nextSine(bassPhase, bassTune) * bassLevel;
             generated += nextSine(rumblePhase, rumbleTune) * rumbleLevel;
             generated += (nextSine(midRumblePhase, midRumbleTune)
-                         + 0.32f * nextSine(midRumblePhase, midRumbleTune * 1.503f))
+                         + 0.32f * std::sin(static_cast<float>(midRumblePhase * 1.503)))
                          * midRumbleLevel * 0.62f;
             generated += (nextSine(highRumblePhase, highRumbleTune)
-                         + 0.22f * nextSine(highRumblePhase, highRumbleTune * 1.997f))
+                         + 0.22f * std::sin(static_cast<float>(highRumblePhase * 1.997)))
                          * highRumbleLevel * 0.42f;
         }
 
