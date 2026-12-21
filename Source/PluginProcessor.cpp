@@ -197,7 +197,11 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
     const float highRumbleTune = parameters.getRawParameterValue("highRumbleTune")->load();
     const float duckAmount = parameters.getRawParameterValue("duckAmount")->load();
     const float releaseMs = parameters.getRawParameterValue("duckRelease")->load();
-    const float drive = parameters.getRawParameterValue("drive")->load();\n    const std::array<const char*, 6> layerDriveIds { "kickDrive", "subDrive", "bassDrive", "rumbleDrive", "midRumbleDrive", "highRumbleDrive" };\n    std::array<float, 6> layerDrive {};\n    for (size_t layer = 0; layer < layerDrive.size(); ++layer)\n        layerDrive[layer] = parameters.getRawParameterValue(layerDriveIds[layer])->load();
+    const float drive = parameters.getRawParameterValue("drive")->load();
+    const std::array<const char*, 6> layerDriveIds { "kickDrive", "subDrive", "bassDrive", "rumbleDrive", "midRumbleDrive", "highRumbleDrive" };
+    std::array<float, 6> layerDrive {};
+    for (size_t layer = 0; layer < layerDrive.size(); ++layer)
+        layerDrive[layer] = parameters.getRawParameterValue(layerDriveIds[layer])->load();
     const float output = parameters.getRawParameterValue("output")->load();
     const float mix = parameters.getRawParameterValue("mix")->load();
     const std::array<const char*, 4> eqIds { "eqLow", "eqLowMid", "eqHighMid", "eqHigh" };
@@ -248,7 +252,8 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
             kickEnvelope = 1.0f;
 
         const float rawKick = enabled ? nextKickSample(kickBaseFrequency, kickClickAmount, kickDecaySeconds) * kickLevel : 0.0f;
-        const float kickFiltered = enabled ? processLayerFilter(0, rawKick) : 0.0f;\n        const float kick = std::tanh(kickFiltered * (1.0f + layerDrive[0] * 12.0f));
+        const float kickFiltered = enabled ? processLayerFilter(0, rawKick) : 0.0f;
+        const float kick = std::tanh(kickFiltered * (1.0f + layerDrive[0] * 12.0f));
         const float duckTarget = std::abs(kick) > 0.025f ? 1.0f : 0.0f;
         if (duckTarget > duckEnvelope)
             duckEnvelope = duckTarget;
