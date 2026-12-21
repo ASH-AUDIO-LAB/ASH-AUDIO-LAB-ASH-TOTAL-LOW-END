@@ -177,8 +177,8 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
             {
                 const auto ppq = position->getPpqPosition();
                 const auto bpm = position->getBpm();
-                if (position->getIsPlaying() && ppq.has_value()
-                    && bpm.has_value() && *bpm > 0.0)
+                if (position->getIsPlaying() && ppq.hasValue()
+                    && bpm.hasValue() && *bpm > 0.0)
                 {
                     if (previousPpqPosition >= 0.0 && *ppq + 0.25 < previousPpqPosition)
                         previousBeat = static_cast<int64_t>(std::floor(*ppq)) - 1;
@@ -262,7 +262,7 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
         (static_cast<float>(sampleRateHz) * releaseMs * 0.001f));
     auto sidechainBuffer = getBusBuffer(buffer, true, 1);
     const int sidechainChannels = sidechainBuffer.getNumChannels();
-    const bool externalSidechainActive = isBusEnabled(true, 1) && sidechainChannels > 0;
+    const bool externalSidechainActive = sidechainChannels > 0;
     constexpr float sidechainThreshold = 0.003f;
     const std::array<const char*, 6> hpIds {
         "kickHP", "subHP", "bassHP", "rumbleHP", "midRumbleHP", "highRumbleHP"
