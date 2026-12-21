@@ -11,7 +11,7 @@ public:
     void paint(juce::Graphics&) override;
     void resized() override;
 private:
-    static constexpr int controlCount = 70;
+    static constexpr int controlCount = 72;
     ASHTotalLowEndAudioProcessor& processor;
     std::array<juce::Slider, controlCount> sliders;
     std::array<juce::Label, controlCount> labels;
