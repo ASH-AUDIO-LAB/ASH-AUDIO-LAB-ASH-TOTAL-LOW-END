@@ -34,7 +34,7 @@ public:
 
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
-    float nextKickSample();
+    float nextKickSample(float baseFrequency, float clickAmount, float decaySeconds);
     float nextSine(double& phase, float frequency);
     float processLayerFilter(int layer, float input);
 
@@ -55,6 +55,7 @@ private:
     std::array<float, 6> filterHighInputState {};
     std::array<float, 6> filterHighOutputState {};
     int64_t previousBeat = -1;
+    double previousPpqPosition = -1.0;
     juce::Random random;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ASHTotalLowEndAudioProcessor)
