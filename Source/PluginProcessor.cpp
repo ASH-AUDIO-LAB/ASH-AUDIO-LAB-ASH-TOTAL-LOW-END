@@ -82,6 +82,8 @@ ASHTotalLowEndAudioProcessor::createParameterLayout()
 void ASHTotalLowEndAudioProcessor::prepareToPlay(double sr, int)
 {
     sampleRateHz = sr;
+    layerReverb.setSampleRate(sr);
+    layerReverb.reset();
     kickPhase = subPhase = bassPhase = rumblePhase = midRumblePhase = highRumblePhase = 0.0;
     kickEnvelope = duckEnvelope = externalDuckEnvelope = 0.0f;
     filterLowState.fill(0.0f);
@@ -270,7 +272,7 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
     std::array<bool, 6> layerActive {};
     for (size_t layer = 0; layer < layerActive.size(); ++layer)
         layerActive[layer] = enabled
-            && (layerLevels[layer] > 0.0001f || delaySend[layer] > 0.0001f);
+            && (layerLevels[layer] > 0.0001f || delaySend[layer] > 0.0001f || reverbSend[layer] > 0.0001f);
 
     const float output = parameters.getRawParameterValue("output")->load();
     const float mix = parameters.getRawParameterValue("mix")->load();
