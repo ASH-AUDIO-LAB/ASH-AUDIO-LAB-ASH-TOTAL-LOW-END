@@ -36,6 +36,18 @@ ASHTotalLowEndAudioProcessor::createParameterLayout()
     p.push_back(std::make_unique<Float>("duckRelease", "Duck Release", juce::NormalisableRange<float>(40.0f, 500.0f), 180.0f));
     p.push_back(std::make_unique<Float>("drive", "Drive", juce::NormalisableRange<float>(0.0f, 1.0f), 0.12f));
     p.push_back(std::make_unique<Float>("output", "Output", juce::NormalisableRange<float>(0.0f, 1.5f), 0.8f));
+    p.push_back(std::make_unique<Float>("kickHP", "Kick HP", juce::NormalisableRange<float>(20.0f, 2000.0f, 1.0f, 0.35f), 20.0f));
+    p.push_back(std::make_unique<Float>("kickLP", "Kick LP", juce::NormalisableRange<float>(200.0f, 20000.0f, 1.0f, 0.35f), 20000.0f));
+    p.push_back(std::make_unique<Float>("subHP", "Sub HP", juce::NormalisableRange<float>(20.0f, 2000.0f, 1.0f, 0.35f), 20.0f));
+    p.push_back(std::make_unique<Float>("subLP", "Sub LP", juce::NormalisableRange<float>(200.0f, 20000.0f, 1.0f, 0.35f), 20000.0f));
+    p.push_back(std::make_unique<Float>("bassHP", "Bass HP", juce::NormalisableRange<float>(20.0f, 2000.0f, 1.0f, 0.35f), 20.0f));
+    p.push_back(std::make_unique<Float>("bassLP", "Bass LP", juce::NormalisableRange<float>(200.0f, 20000.0f, 1.0f, 0.35f), 20000.0f));
+    p.push_back(std::make_unique<Float>("rumbleHP", "Low Rumble HP", juce::NormalisableRange<float>(20.0f, 2000.0f, 1.0f, 0.35f), 20.0f));
+    p.push_back(std::make_unique<Float>("rumbleLP", "Low Rumble LP", juce::NormalisableRange<float>(200.0f, 20000.0f, 1.0f, 0.35f), 20000.0f));
+    p.push_back(std::make_unique<Float>("midRumbleHP", "Mid Rumble HP", juce::NormalisableRange<float>(20.0f, 2000.0f, 1.0f, 0.35f), 20.0f));
+    p.push_back(std::make_unique<Float>("midRumbleLP", "Mid Rumble LP", juce::NormalisableRange<float>(200.0f, 20000.0f, 1.0f, 0.35f), 20000.0f));
+    p.push_back(std::make_unique<Float>("highRumbleHP", "High Rumble HP", juce::NormalisableRange<float>(20.0f, 2000.0f, 1.0f, 0.35f), 20.0f));
+    p.push_back(std::make_unique<Float>("highRumbleLP", "High Rumble LP", juce::NormalisableRange<float>(200.0f, 20000.0f, 1.0f, 0.35f), 20000.0f));
     return { p.begin(), p.end() };
 }
 
@@ -44,6 +56,9 @@ void ASHTotalLowEndAudioProcessor::prepareToPlay(double sr, int)
     sampleRateHz = sr;
     kickPhase = subPhase = bassPhase = rumblePhase = midRumblePhase = highRumblePhase = 0.0;
     kickEnvelope = duckEnvelope = externalDuckEnvelope = 0.0f;
+    filterLowState.fill(0.0f);
+    filterHighInputState.fill(0.0f);
+    filterHighOutputState.fill(0.0f);
     previousBeat = -1;
 }
 
@@ -66,6 +81,26 @@ float ASHTotalLowEndAudioProcessor::nextSine(double& phase, float frequency)
     if (phase >= juce::MathConstants<double>::twoPi)
         phase -= juce::MathConstants<double>::twoPi;
     return std::sin(static_cast<float>(phase));
+}
+
+float ASHTotalLowEndAudioProcessor::processLayerFilter(
+    int layer, float input, float highPassHz, float lowPassHz)
+{
+    const auto index = static_cast<size_t>(juce::jlimit(0, 5, layer));
+    const float hp = juce::jlimit(20.0f, 0.45f * static_cast<float>(sampleRateHz), highPassHz);
+    const float lp = juce::jlimit(hp, 0.45f * static_cast<float>(sampleRateHz), lowPassHz);
+    const float hpCoefficient = std::exp(-juce::MathConstants<float>::twoPi * hp
+                                         / static_cast<float>(sampleRateHz));
+    const float lpCoefficient = std::exp(-juce::MathConstants<float>::twoPi * lp
+                                         / static_cast<float>(sampleRateHz));
+    const float highPassed = hpCoefficient
+        * (filterHighOutputState[index] + input - filterHighInputState[index]);
+    filterHighInputState[index] = input;
+    filterHighOutputState[index] = highPassed;
+    const float lowPassed = (1.0f - lpCoefficient) * highPassed
+                          + lpCoefficient * filterLowState[index];
+    filterLowState[index] = lowPassed;
+    return lowPassed;
 }
 
 float ASHTotalLowEndAudioProcessor::nextKickSample()
@@ -164,7 +199,10 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
         if (enabled && i == kickTriggerSample)
             kickEnvelope = 1.0f;
 
-        const float kick = enabled ? nextKickSample() * kickLevel : 0.0f;
+        const float rawKick = enabled ? nextKickSample() * kickLevel : 0.0f;
+        const float kick = enabled ? processLayerFilter(0, rawKick,
+            parameters.getRawParameterValue("kickHP")->load(),
+            parameters.getRawParameterValue("kickLP")->load()) : 0.0f;
         const float duckTarget = std::abs(kick) > 0.025f ? 1.0f : 0.0f;
         if (duckTarget > duckEnvelope)
             duckEnvelope = duckTarget;
@@ -191,15 +229,30 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
         float generated = 0.0f;
         if (enabled)
         {
-            generated += nextSine(subPhase, subTune) * subLevel;
-            generated += nextSine(bassPhase, bassTune) * bassLevel;
-            generated += nextSine(rumblePhase, rumbleTune) * rumbleLevel;
-            generated += (nextSine(midRumblePhase, midRumbleTune)
-                         + 0.32f * std::sin(static_cast<float>(midRumblePhase * 1.503)))
-                         * midRumbleLevel * 0.62f;
-            generated += (nextSine(highRumblePhase, highRumbleTune)
-                         + 0.22f * std::sin(static_cast<float>(highRumblePhase * 1.997)))
-                         * highRumbleLevel * 0.42f;
+            const float sub = processLayerFilter(1, nextSine(subPhase, subTune),
+                parameters.getRawParameterValue("subHP")->load(),
+                parameters.getRawParameterValue("subLP")->load());
+            const float bass = processLayerFilter(2, nextSine(bassPhase, bassTune),
+                parameters.getRawParameterValue("bassHP")->load(),
+                parameters.getRawParameterValue("bassLP")->load());
+            const float lowRumble = processLayerFilter(3, nextSine(rumblePhase, rumbleTune),
+                parameters.getRawParameterValue("rumbleHP")->load(),
+                parameters.getRawParameterValue("rumbleLP")->load());
+            const float midSource = nextSine(midRumblePhase, midRumbleTune)
+                + 0.32f * std::sin(static_cast<float>(midRumblePhase * 1.503));
+            const float midRumble = processLayerFilter(4, midSource,
+                parameters.getRawParameterValue("midRumbleHP")->load(),
+                parameters.getRawParameterValue("midRumbleLP")->load());
+            const float highSource = nextSine(highRumblePhase, highRumbleTune)
+                + 0.22f * std::sin(static_cast<float>(highRumblePhase * 1.997));
+            const float highRumble = processLayerFilter(5, highSource,
+                parameters.getRawParameterValue("highRumbleHP")->load(),
+                parameters.getRawParameterValue("highRumbleLP")->load());
+            generated += sub * subLevel;
+            generated += bass * bassLevel;
+            generated += lowRumble * rumbleLevel;
+            generated += midRumble * midRumbleLevel * 0.62f;
+            generated += highRumble * highRumbleLevel * 0.42f;
         }
 
         const float wet = std::tanh((kick + generated * lowDuck) * (1.0f + drive * 8.0f))
