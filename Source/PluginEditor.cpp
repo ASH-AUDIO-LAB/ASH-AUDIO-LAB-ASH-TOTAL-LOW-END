@@ -13,7 +13,7 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
         "kickHP", "kickLP", "subHP", "subLP", "bassHP", "bassLP",
         "rumbleHP", "rumbleLP", "midRumbleHP", "midRumbleLP",
         "highRumbleHP", "highRumbleLP", "mix", "eqLow", "eqLowMid", "eqHighMid", "eqHigh",
-        "kickDrive", "subDrive", "bassDrive", "rumbleDrive", "midRumbleDrive", "highRumbleDrive"
+        "kickDrive", "subDrive", "bassDrive", "rumbleDrive", "midRumbleDrive", "highRumbleDrive", "kickDelay", "subDelay", "bassDelay", "rumbleDelay", "midRumbleDelay", "highRumbleDelay", "delayTime", "delayFeedback"
     };
     const std::array<const char*, controlCount> names {
         "KICK LEVEL", "KICK DECAY", "KICK CLICK", "KICK TUNE",
@@ -23,7 +23,7 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
         "KICK HP", "KICK LP", "SUB HP", "SUB LP", "BASS HP", "BASS LP",
         "LOW RUMBLE HP", "LOW RUMBLE LP", "MID RUMBLE HP", "MID RUMBLE LP",
         "HIGH RUMBLE HP", "HIGH RUMBLE LP", "DRY / WET", "MASTER LOW", "MASTER LOW MID", "MASTER HIGH MID", "MASTER HIGH",
-        "KICK DRIVE", "SUB DRIVE", "BASS DRIVE", "LOW RUMBLE DRIVE", "MID RUMBLE DRIVE", "HIGH RUMBLE DRIVE"
+        "KICK DRIVE", "SUB DRIVE", "BASS DRIVE", "LOW RUMBLE DRIVE", "MID RUMBLE DRIVE", "HIGH RUMBLE DRIVE", "KICK DELAY", "SUB DELAY", "BASS DELAY", "LOW RUMBLE DELAY", "MID RUMBLE DELAY", "HIGH RUMBLE DELAY", "DELAY TIME", "DELAY FEEDBACK"
     };
 
     engineAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment>(
@@ -340,7 +340,7 @@ void ASHTotalLowEndAudioProcessorEditor::resized()
     swapButton.setBounds(842, 64, 72, 24);
     presetSelector.setBounds(510, 28, 230, 28);
     randomButton.setBounds(750, 28, 130, 28);
-    constexpr int columns = 6;
+    constexpr int columns = 7;
     constexpr int rows = 7;
     const int left = 30;
     const int top = 116;
