@@ -10,7 +10,7 @@ ASH Audio Lab — low-end instrument/effect for Ableton Live 12.
 - Stereo four-band parametric master EQ (low, low-mid, high-mid, high).
 - Internal kick-triggered ducking and dedicated stereo external sidechain input.
 - Adjustable sidechain release, drive/saturation, output and dry/wet blend.
-- Eight factory sound profiles plus controlled randomization.
+- Eight factory sound profiles plus controlled randomization.\n- Save/load user presets as portable `.ashpreset` files.\n- In-session A/B snapshots for fast sound comparison.\n- Independent saturation controls for kick, sub, bass, low rumble, mid rumble and high rumble.
 - Host transport/tempo synchronization with PPQ-based sample-position triggering.
 - APVTS state persistence for DAW project recall.
 - macOS AU and VST3 targets.
