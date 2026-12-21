@@ -298,7 +298,7 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
     randomButton.onClick = [this]
     {
         juce::Random random;
-        const std::array<const char*, 44> ids {
+        const std::array<const char*, 43> ids {
             "kickLevel", "kickDecay", "kickClick", "kickTune", "subLevel", "subTune",
             "bassLevel", "bassTune", "rumbleLevel", "rumbleTune", "midRumbleLevel", "midRumbleTune",
             "highRumbleLevel", "highRumbleTune", "duckAmount", "duckRelease", "drive",
