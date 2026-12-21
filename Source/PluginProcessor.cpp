@@ -37,6 +37,10 @@ ASHTotalLowEndAudioProcessor::createParameterLayout()
     p.push_back(std::make_unique<Float>("drive", "Drive", juce::NormalisableRange<float>(0.0f, 1.0f), 0.12f));
     p.push_back(std::make_unique<Float>("output", "Output", juce::NormalisableRange<float>(0.0f, 1.5f), 0.8f));
     p.push_back(std::make_unique<Float>("mix", "Dry Wet", juce::NormalisableRange<float>(0.0f, 1.0f), 1.0f));
+    p.push_back(std::make_unique<Float>("eqLow", "EQ Low", juce::NormalisableRange<float>(-12.0f, 12.0f), 0.0f));
+    p.push_back(std::make_unique<Float>("eqLowMid", "EQ Low Mid", juce::NormalisableRange<float>(-12.0f, 12.0f), 0.0f));
+    p.push_back(std::make_unique<Float>("eqHighMid", "EQ High Mid", juce::NormalisableRange<float>(-12.0f, 12.0f), 0.0f));
+    p.push_back(std::make_unique<Float>("eqHigh", "EQ High", juce::NormalisableRange<float>(-12.0f, 12.0f), 0.0f));
     p.push_back(std::make_unique<Float>("kickHP", "Kick HP", juce::NormalisableRange<float>(20.0f, 2000.0f, 1.0f, 0.35f), 20.0f));
     p.push_back(std::make_unique<Float>("kickLP", "Kick LP", juce::NormalisableRange<float>(200.0f, 20000.0f, 1.0f, 0.35f), 20000.0f));
     p.push_back(std::make_unique<Float>("subHP", "Sub HP", juce::NormalisableRange<float>(20.0f, 2000.0f, 1.0f, 0.35f), 20.0f));
@@ -62,6 +66,10 @@ void ASHTotalLowEndAudioProcessor::prepareToPlay(double sr, int)
     filterHighOutputState.fill(0.0f);
     filterHighCoefficient.fill(0.0f);
     filterLowCoefficient.fill(0.0f);
+    for (auto& band : masterEq)
+        for (auto& channel : band)
+            channel.reset();
+    previousEqGain.fill(99.0f);
     previousBeat = -1;
     previousPpqPosition = -1.0;
 }
@@ -186,6 +194,21 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
     const float drive = parameters.getRawParameterValue("drive")->load();
     const float output = parameters.getRawParameterValue("output")->load();
     const float mix = parameters.getRawParameterValue("mix")->load();
+    const std::array<const char*, 4> eqIds { "eqLow", "eqLowMid", "eqHighMid", "eqHigh" };
+    const std::array<float, 4> eqFrequencies {{ 90.0f, 300.0f, 1800.0f, 8000.0f }};
+    for (size_t band = 0; band < 4; ++band)
+    {
+        const float gainDb = parameters.getRawParameterValue(eqIds[band])->load();
+        if (std::abs(gainDb - previousEqGain[band]) > 0.001f)
+        {
+            auto coefficients = juce::dsp::IIR::Coefficients<float>::makePeakFilter(
+                sampleRateHz, eqFrequencies[band], 0.707f,
+                juce::Decibels::decibelsToGain(gainDb));
+            for (auto& channel : masterEq[band])
+                channel.coefficients = coefficients;
+            previousEqGain[band] = gainDb;
+        }
+    }
     const float kickBaseFrequency = parameters.getRawParameterValue("kickTune")->load();
     const float kickClickAmount = parameters.getRawParameterValue("kickClick")->load();
     const float kickDecaySeconds = parameters.getRawParameterValue("kickDecay")->load();
@@ -267,7 +290,10 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
         for (int ch = 0; ch < outputChannels; ++ch)
         {
             const float dry = buffer.getSample(ch, i);
-            buffer.setSample(ch, i, dry + (wet - dry) * mix);
+            float mixed = dry + (wet - dry) * mix;
+            for (size_t band = 0; band < 4; ++band)
+                mixed = masterEq[band][static_cast<size_t>(ch)].processSample(mixed);
+            buffer.setSample(ch, i, mixed);
         }
     }
 }
