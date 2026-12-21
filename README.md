@@ -59,3 +59,8 @@ Use **ANALYZE KICK + BASS** to load a kick audio file (WAV, AIFF, FLAC, OGG or M
 ## Per-layer modulation
 
 A shared low-frequency oscillator now provides independent modulation depth for kick, sub, bass and each rumble band, with a rate control. Each layer has its own depth; leave it at zero for a static signal or raise it for controlled movement and evolving hypnotic low-end. The LFO runs in the audio engine and does not require external MIDI.
+
+
+## Tempo-triggered layer envelopes
+
+Sub, bass and all three rumble layers have independent decay controls. Their envelopes retrigger on each host-transport beat, allowing short percussive low-end shapes or long overlapping tails. At the maximum decay setting they remain close to sustained voices. Kick decay remains independently controlled by its dedicated kick envelope.
