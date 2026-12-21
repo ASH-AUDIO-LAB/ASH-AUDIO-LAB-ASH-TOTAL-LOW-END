@@ -16,14 +16,14 @@ permissions:
 
 jobs:
   build-macos:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Configure AU and VST3
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release '-DCMAKE_OSX_ARCHITECTURES=x86_64;arm64'
 
       - name: Build AU and VST3
         run: cmake --build build --config Release --parallel 2
@@ -33,6 +33,10 @@ jobs:
         run: |
           test -d "build/ASH_TOTAL_LOW_END_artefacts/Release/AU/ASH TOTAL LOW-END.component"
           test -d "build/ASH_TOTAL_LOW_END_artefacts/Release/VST3/ASH TOTAL LOW-END.vst3"
+          lipo -archs "build/ASH_TOTAL_LOW_END_artefacts/Release/AU/ASH TOTAL LOW-END.component/Contents/MacOS/ASH TOTAL LOW-END" | grep -q x86_64
+          lipo -archs "build/ASH_TOTAL_LOW_END_artefacts/Release/AU/ASH TOTAL LOW-END.component/Contents/MacOS/ASH TOTAL LOW-END" | grep -q arm64
+          lipo -archs "build/ASH_TOTAL_LOW_END_artefacts/Release/VST3/ASH TOTAL LOW-END.vst3/Contents/MacOS/ASH TOTAL LOW-END" | grep -q x86_64
+          lipo -archs "build/ASH_TOTAL_LOW_END_artefacts/Release/VST3/ASH TOTAL LOW-END.vst3/Contents/MacOS/ASH TOTAL LOW-END" | grep -q arm64
 
       - name: Build macOS installer package
         shell: bash
