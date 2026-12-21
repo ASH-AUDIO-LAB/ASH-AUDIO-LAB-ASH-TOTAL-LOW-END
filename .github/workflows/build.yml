@@ -15,38 +15,6 @@ permissions:
   contents: read
 
 jobs:
-  build-linux-vst3:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Install JUCE Linux dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libasound2-dev libjack-jackd2-dev ladspa-sdk \
-            libfreetype6-dev libx11-dev libxcomposite-dev libxcursor-dev \
-            libxext-dev libxinerama-dev libxrandr-dev libxrender-dev \
-            libgtk-3-dev libglu1-mesa-dev
-
-      - name: Configure VST3
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-
-      - name: Build VST3
-        run: cmake --build build --config Release --parallel 2
-
-      - name: Verify VST3 bundle
-        run: test -d "build/ASH_TOTAL_LOW_END_artefacts/Release/VST3/ASH TOTAL LOW-END.vst3"
-
-      - name: Upload Linux VST3 validation build
-        uses: actions/upload-artifact@v4
-        with:
-          name: ASH-TOTAL-LOW-END-Linux-VST3-validation
-          path: "build/ASH_TOTAL_LOW_END_artefacts/Release/VST3/ASH TOTAL LOW-END.vst3"
-          if-no-files-found: error
-          retention-days: 14
-
   build-macos:
     runs-on: macos-15
     timeout-minutes: 30
