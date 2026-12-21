@@ -25,6 +25,7 @@ private:
     juce::TextButton storeAButton { "STORE A" };
     juce::TextButton storeBButton { "STORE B" };
     juce::TextButton swapButton { "A / B" };
+    juce::TextButton analyzeKickButton { "ANALYZE KICK + BASS" };
     juce::ValueTree snapshotA, snapshotB;
     std::unique_ptr<juce::FileChooser> fileChooser;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> engineAttachment;
