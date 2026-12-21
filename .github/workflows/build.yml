@@ -7,9 +7,18 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ash-total-low-end-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build-macos:
-    runs-on: macos-14
+    # macOS 14 runner image is no longer a safe baseline; use the supported macOS 15 image.
+    runs-on: macos-15
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -19,6 +28,12 @@ jobs:
 
       - name: Build AU and VST3
         run: cmake --build build --config Release --parallel 2
+
+      - name: Verify plugin bundles
+        shell: bash
+        run: |
+          test -d "build/ASH_TOTAL_LOW_END_artefacts/Release/AU/ASH TOTAL LOW-END.component"
+          test -d "build/ASH_TOTAL_LOW_END_artefacts/Release/VST3/ASH TOTAL LOW-END.vst3"
 
       - name: Upload plugin bundles
         uses: actions/upload-artifact@v4
