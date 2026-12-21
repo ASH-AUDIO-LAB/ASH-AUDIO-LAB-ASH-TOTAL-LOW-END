@@ -49,6 +49,7 @@ private:
     double rumblePhase = 0.0;
     double midRumblePhase = 0.0;
     double highRumblePhase = 0.0;
+    double modulationPhase = 0.0;
     float kickEnvelope = 0.0f;
     float duckEnvelope = 0.0f;
     float externalDuckEnvelope = 0.0f;
