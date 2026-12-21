@@ -7,6 +7,10 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+concurrency:
+  group: ash-total-low-end-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
