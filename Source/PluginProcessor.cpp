@@ -97,7 +97,7 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
         buffer.clear(ch, 0, numSamples);
 
     const bool enabled = parameters.getRawParameterValue("engineOn")->load() > 0.5f;
-    bool triggerAtBlockStart = false;
+    int kickTriggerSample = -1;
 
     if (enabled)
     {
@@ -105,12 +105,24 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
         {
             if (auto position = head->getPosition())
             {
-                if (position->getIsPlaying() && position->getPpqPosition().has_value())
+                const auto ppq = position->getPpqPosition();
+                const auto bpm = position->getBpm();
+                if (position->getIsPlaying() && ppq.has_value()
+                    && bpm.has_value() && *bpm > 0.0)
                 {
-                    const auto beat = static_cast<int64_t>(
-                        std::floor(*position->getPpqPosition() + 0.00001));
-                    triggerAtBlockStart = (previousBeat < 0 && beat == 0) || beat != previousBeat;
-                    previousBeat = beat;
+                    auto targetBeat = static_cast<int64_t>(std::ceil(*ppq - 1.0e-7));
+                    if (previousBeat >= targetBeat)
+                        targetBeat = previousBeat + 1;
+
+                    const double beatsToTarget = juce::jmax(
+                        0.0, static_cast<double>(targetBeat) - *ppq);
+                    const auto samplesToTarget = static_cast<int>(
+                        std::llround(beatsToTarget * 60.0 / *bpm * sampleRateHz));
+                    if (samplesToTarget >= 0 && samplesToTarget < numSamples)
+                    {
+                        kickTriggerSample = samplesToTarget;
+                        previousBeat = targetBeat;
+                    }
                 }
                 else
                 {
@@ -118,6 +130,10 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
                 }
             }
         }
+    }
+    else
+    {
+        previousBeat = -1;
     }
 
     const float kickLevel = parameters.getRawParameterValue("kickLevel")->load();
@@ -145,7 +161,7 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
 
     for (int i = 0; i < numSamples; ++i)
     {
-        if (enabled && triggerAtBlockStart && i == 0)
+        if (enabled && i == kickTriggerSample)
             kickEnvelope = 1.0f;
 
         const float kick = enabled ? nextKickSample() * kickLevel : 0.0f;
