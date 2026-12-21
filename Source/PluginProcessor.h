@@ -1,0 +1,53 @@
+#pragma once
+#include <JuceHeader.h>
+
+class ASHTotalLowEndAudioProcessor final : public juce::AudioProcessor
+{
+public:
+    ASHTotalLowEndAudioProcessor();
+    ~ASHTotalLowEndAudioProcessor() override = default;
+
+    void prepareToPlay(double sampleRate, int samplesPerBlock) override;
+    void releaseResources() override;
+    bool isBusesLayoutSupported(const BusesLayout& layouts) const override;
+    void processBlock(juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
+
+    juce::AudioProcessorEditor* createEditor() override;
+    bool hasEditor() const override { return true; }
+    const juce::String getName() const override { return "ASH TOTAL LOW-END"; }
+    bool acceptsMidi() const override { return false; }
+    bool producesMidi() const override { return false; }
+    bool isMidiEffect() const override { return false; }
+    double getTailLengthSeconds() const override { return 1.5; }
+
+    int getNumPrograms() override { return 1; }
+    int getCurrentProgram() override { return 0; }
+    void setCurrentProgram(int) override {}
+    const juce::String getProgramName(int) override { return {}; }
+    void changeProgramName(int, const juce::String&) override {}
+
+    void getStateInformation(juce::MemoryBlock&) override;
+    void setStateInformation(const void*, int) override;
+
+    juce::AudioProcessorValueTreeState parameters;
+
+private:
+    static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
+    float nextKickSample();
+    float nextSine(double& phase, float frequency);
+
+    double sampleRateHz = 44100.0;
+    double kickPhase = 0.0;
+    double subPhase = 0.0;
+    double bassPhase = 0.0;
+    double rumblePhase = 0.0;
+    float kickEnvelope = 0.0f;
+    float duckEnvelope = 0.0f;
+    float kickPitchHz = 150.0f;
+    int64_t previousBeat = -1;
+    juce::Random random;
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ASHTotalLowEndAudioProcessor)
+};
+
+juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter();
