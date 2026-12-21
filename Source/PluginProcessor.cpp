@@ -1,0 +1,177 @@
+#include "PluginProcessor.h"
+#include "PluginEditor.h"
+#include <cmath>
+
+ASHTotalLowEndAudioProcessor::ASHTotalLowEndAudioProcessor()
+    : AudioProcessor(BusesProperties()
+        .withInput("Input", juce::AudioChannelSet::stereo(), true)
+        .withOutput("Output", juce::AudioChannelSet::stereo(), true)),
+      parameters(*this, nullptr, "ASH_PARAMETERS", createParameterLayout())
+{
+}
+
+juce::AudioProcessorValueTreeState::ParameterLayout
+ASHTotalLowEndAudioProcessor::createParameterLayout()
+{
+    using Float = juce::AudioParameterFloat;
+    using Bool = juce::AudioParameterBool;
+    std::vector<std::unique_ptr<juce::RangedAudioParameter>> p;
+    p.push_back(std::make_unique<Bool>("engineOn", "Engine On", true));
+    p.push_back(std::make_unique<Float>("kickLevel", "Kick", juce::NormalisableRange<float>(0.0f, 1.0f), 0.8f));
+    p.push_back(std::make_unique<Float>("kickDecay", "Kick Decay", juce::NormalisableRange<float>(0.08f, 1.5f), 0.42f));
+    p.push_back(std::make_unique<Float>("kickClick", "Kick Click", juce::NormalisableRange<float>(0.0f, 1.0f), 0.18f));
+    p.push_back(std::make_unique<Float>("kickTune", "Kick Tune", juce::NormalisableRange<float>(35.0f, 90.0f), 52.0f));
+    p.push_back(std::make_unique<Float>("subLevel", "Sub Level", juce::NormalisableRange<float>(0.0f, 1.0f), 0.55f));
+    p.push_back(std::make_unique<Float>("subTune", "Sub Tune", juce::NormalisableRange<float>(25.0f, 80.0f), 42.0f));
+    p.push_back(std::make_unique<Float>("bassLevel", "Bass Level", juce::NormalisableRange<float>(0.0f, 1.0f), 0.0f));
+    p.push_back(std::make_unique<Float>("bassTune", "Bass Tune", juce::NormalisableRange<float>(35.0f, 180.0f), 68.0f));
+    p.push_back(std::make_unique<Float>("rumbleLevel", "Rumble Level", juce::NormalisableRange<float>(0.0f, 1.0f), 0.0f));
+    p.push_back(std::make_unique<Float>("rumbleTune", "Rumble Tune", juce::NormalisableRange<float>(30.0f, 120.0f), 48.0f));
+    p.push_back(std::make_unique<Float>("duckAmount", "Auto Duck", juce::NormalisableRange<float>(0.0f, 1.0f), 0.75f));
+    p.push_back(std::make_unique<Float>("duckRelease", "Duck Release", juce::NormalisableRange<float>(40.0f, 500.0f), 180.0f));
+    p.push_back(std::make_unique<Float>("drive", "Drive", juce::NormalisableRange<float>(0.0f, 1.0f), 0.12f));
+    p.push_back(std::make_unique<Float>("output", "Output", juce::NormalisableRange<float>(0.0f, 1.5f), 0.8f));
+    return { p.begin(), p.end() };
+}
+
+void ASHTotalLowEndAudioProcessor::prepareToPlay(double sr, int)
+{
+    sampleRateHz = sr;
+    kickPhase = subPhase = bassPhase = rumblePhase = 0.0;
+    kickEnvelope = duckEnvelope = 0.0f;
+    previousBeat = -1;
+}
+
+void ASHTotalLowEndAudioProcessor::releaseResources() {}
+
+bool ASHTotalLowEndAudioProcessor::isBusesLayoutSupported(const BusesLayout& layouts) const
+{
+    return layouts.getMainInputChannelSet() == juce::AudioChannelSet::stereo()
+        && layouts.getMainOutputChannelSet() == juce::AudioChannelSet::stereo();
+}
+
+float ASHTotalLowEndAudioProcessor::nextSine(double& phase, float frequency)
+{
+    phase += juce::MathConstants<double>::twoPi * static_cast<double>(frequency) / sampleRateHz;
+    if (phase >= juce::MathConstants<double>::twoPi)
+        phase -= juce::MathConstants<double>::twoPi;
+    return std::sin(static_cast<float>(phase));
+}
+
+float ASHTotalLowEndAudioProcessor::nextKickSample()
+{
+    if (kickEnvelope <= 0.00001f)
+        return 0.0f;
+
+    const float elapsed = 1.0f - kickEnvelope;
+    const float base = parameters.getRawParameterValue("kickTune")->load();
+    kickPitchHz = base + 115.0f * std::exp(-elapsed * 25.0f);
+    const float body = nextSine(kickPhase, kickPitchHz) * kickEnvelope;
+    const float clickAmount = parameters.getRawParameterValue("kickClick")->load();
+    const float click = (random.nextFloat() * 2.0f - 1.0f)
+                      * clickAmount * std::exp(-elapsed * 190.0f);
+    const float decay = parameters.getRawParameterValue("kickDecay")->load();
+    kickEnvelope *= std::exp(-1.0f / (static_cast<float>(sampleRateHz) * decay));
+    return body + click * 0.22f;
+}
+
+void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer,
+                                                juce::MidiBuffer&)
+{
+    juce::ScopedNoDenormals noDenormals;
+    const int inputChannels = getTotalNumInputChannels();
+    const int outputChannels = getTotalNumOutputChannels();
+    const int numSamples = buffer.getNumSamples();
+
+    for (int ch = inputChannels; ch < outputChannels; ++ch)
+        buffer.clear(ch, 0, numSamples);
+
+    const bool enabled = parameters.getRawParameterValue("engineOn")->load() > 0.5f;
+    bool triggerAtBlockStart = false;
+
+    if (enabled)
+    {
+        if (auto* head = getPlayHead())
+        {
+            if (auto position = head->getPosition())
+            {
+                if (position->getIsPlaying() && position->getPpqPosition().has_value())
+                {
+                    const auto beat = static_cast<int64_t>(
+                        std::floor(*position->getPpqPosition() + 0.00001));
+                    triggerAtBlockStart = (previousBeat < 0 && beat == 0) || beat != previousBeat;
+                    previousBeat = beat;
+                }
+                else
+                {
+                    previousBeat = -1;
+                }
+            }
+        }
+    }
+
+    const float kickLevel = parameters.getRawParameterValue("kickLevel")->load();
+    const float subLevel = parameters.getRawParameterValue("subLevel")->load();
+    const float bassLevel = parameters.getRawParameterValue("bassLevel")->load();
+    const float rumbleLevel = parameters.getRawParameterValue("rumbleLevel")->load();
+    const float subTune = parameters.getRawParameterValue("subTune")->load();
+    const float bassTune = parameters.getRawParameterValue("bassTune")->load();
+    const float rumbleTune = parameters.getRawParameterValue("rumbleTune")->load();
+    const float duckAmount = parameters.getRawParameterValue("duckAmount")->load();
+    const float releaseMs = parameters.getRawParameterValue("duckRelease")->load();
+    const float drive = parameters.getRawParameterValue("drive")->load();
+    const float output = parameters.getRawParameterValue("output")->load();
+    const float duckCoefficient = std::exp(-1.0f /
+        (static_cast<float>(sampleRateHz) * releaseMs * 0.001f));
+
+    for (int i = 0; i < numSamples; ++i)
+    {
+        if (enabled && triggerAtBlockStart && i == 0)
+            kickEnvelope = 1.0f;
+
+        const float kick = enabled ? nextKickSample() * kickLevel : 0.0f;
+        const float duckTarget = std::abs(kick) > 0.025f ? 1.0f : 0.0f;
+        if (duckTarget > duckEnvelope)
+            duckEnvelope = duckTarget;
+        else
+            duckEnvelope *= duckCoefficient;
+
+        const float lowDuck = 1.0f - duckAmount * duckEnvelope;
+        float generated = 0.0f;
+        if (enabled)
+        {
+            generated += nextSine(subPhase, subTune) * subLevel;
+            generated += nextSine(bassPhase, bassTune) * bassLevel;
+            generated += nextSine(rumblePhase, rumbleTune) * rumbleLevel;
+        }
+
+        const float wet = std::tanh((kick + generated * lowDuck) * (1.0f + drive * 8.0f))
+                        * output;
+        for (int ch = 0; ch < outputChannels; ++ch)
+            buffer.addSample(ch, i, wet);
+    }
+}
+
+juce::AudioProcessorEditor* ASHTotalLowEndAudioProcessor::createEditor()
+{
+    return new ASHTotalLowEndAudioProcessorEditor(*this);
+}
+
+void ASHTotalLowEndAudioProcessor::getStateInformation(juce::MemoryBlock& destination)
+{
+    const auto state = parameters.copyState();
+    if (auto xml = state.createXml())
+        copyXmlToBinary(*xml, destination);
+}
+
+void ASHTotalLowEndAudioProcessor::setStateInformation(const void* data, int size)
+{
+    if (auto xml = getXmlFromBinary(data, size))
+        if (xml->hasTagName(parameters.state.getType()))
+            parameters.replaceState(juce::ValueTree::fromXml(*xml));
+}
+
+juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
+{
+    return new ASHTotalLowEndAudioProcessor();
+}
