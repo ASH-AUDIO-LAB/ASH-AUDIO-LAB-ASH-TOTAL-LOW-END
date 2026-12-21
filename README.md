@@ -84,3 +84,10 @@ The external sidechain now has independent threshold and sensitivity controls. S
 ## Tempo-synchronised delay
 
 Layer delay can now run free in milliseconds or synchronise to host tempo using bar, half-note, quarter, eighth, dotted-eighth, sixteenth and eighth-note triplet divisions. If the host does not provide a valid tempo, the engine falls back to the free delay-time value. Each layer retains its independent delay send and shared feedback setting.
+
+
+## Editable ASH Chain Generator
+
+The master output now includes four serial processing slots. Each slot can be set independently to **Bypass, Saturation, Low-pass, High-pass, or Echo**. The order is the order of the four slots, so moving a module means assigning it to a different slot; the audio callback executes that order on the live signal. Slot selections are saved with the host state and ASH presets. Echo uses the existing delay-time and feedback controls. The chain is applied after the generated/dry blend and before the four-band master EQ, leaving the per-layer synthesis, filtering, saturation, delay sends and reverb sends intact.
+
+The four slots are intentionally lightweight: one-pole filters, bounded delay buffers allocated during prepareToPlay, and a simple saturator. No memory allocation or file I/O is performed in the audio callback.
