@@ -59,6 +59,8 @@ void ASHTotalLowEndAudioProcessor::prepareToPlay(double sr, int)
     filterLowState.fill(0.0f);
     filterHighInputState.fill(0.0f);
     filterHighOutputState.fill(0.0f);
+    filterHighCoefficient.fill(0.0f);
+    filterLowCoefficient.fill(0.0f);
     previousBeat = -1;
 }
 
@@ -83,22 +85,15 @@ float ASHTotalLowEndAudioProcessor::nextSine(double& phase, float frequency)
     return std::sin(static_cast<float>(phase));
 }
 
-float ASHTotalLowEndAudioProcessor::processLayerFilter(
-    int layer, float input, float highPassHz, float lowPassHz)
+float ASHTotalLowEndAudioProcessor::processLayerFilter(int layer, float input)
 {
     const auto index = static_cast<size_t>(juce::jlimit(0, 5, layer));
-    const float hp = juce::jlimit(20.0f, 0.45f * static_cast<float>(sampleRateHz), highPassHz);
-    const float lp = juce::jlimit(hp, 0.45f * static_cast<float>(sampleRateHz), lowPassHz);
-    const float hpCoefficient = std::exp(-juce::MathConstants<float>::twoPi * hp
-                                         / static_cast<float>(sampleRateHz));
-    const float lpCoefficient = std::exp(-juce::MathConstants<float>::twoPi * lp
-                                         / static_cast<float>(sampleRateHz));
-    const float highPassed = hpCoefficient
+    const float highPassed = filterHighCoefficient[index]
         * (filterHighOutputState[index] + input - filterHighInputState[index]);
     filterHighInputState[index] = input;
     filterHighOutputState[index] = highPassed;
-    const float lowPassed = (1.0f - lpCoefficient) * highPassed
-                          + lpCoefficient * filterLowState[index];
+    const float lowPassed = (1.0f - filterLowCoefficient[index]) * highPassed
+                          + filterLowCoefficient[index] * filterLowState[index];
     filterLowState[index] = lowPassed;
     return lowPassed;
 }
@@ -193,6 +188,23 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
     const bool externalSidechainActive = isBusEnabled(true, 1) && sidechainChannels > 0;
     constexpr float sidechainThreshold = 0.003f;
     const float sidechainAttack = 0.0f;
+    const std::array<const char*, 6> hpIds {
+        "kickHP", "subHP", "bassHP", "rumbleHP", "midRumbleHP", "highRumbleHP"
+    };
+    const std::array<const char*, 6> lpIds {
+        "kickLP", "subLP", "bassLP", "rumbleLP", "midRumbleLP", "highRumbleLP"
+    };
+    for (size_t layer = 0; layer < 6; ++layer)
+    {
+        const float hp = juce::jlimit(20.0f, 0.45f * static_cast<float>(sampleRateHz),
+            parameters.getRawParameterValue(hpIds[layer])->load());
+        const float lp = juce::jlimit(hp, 0.45f * static_cast<float>(sampleRateHz),
+            parameters.getRawParameterValue(lpIds[layer])->load());
+        filterHighCoefficient[layer] = std::exp(-juce::MathConstants<float>::twoPi * hp
+                                                  / static_cast<float>(sampleRateHz));
+        filterLowCoefficient[layer] = std::exp(-juce::MathConstants<float>::twoPi * lp
+                                                 / static_cast<float>(sampleRateHz));
+    }
 
     for (int i = 0; i < numSamples; ++i)
     {
@@ -200,9 +212,7 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
             kickEnvelope = 1.0f;
 
         const float rawKick = enabled ? nextKickSample() * kickLevel : 0.0f;
-        const float kick = enabled ? processLayerFilter(0, rawKick,
-            parameters.getRawParameterValue("kickHP")->load(),
-            parameters.getRawParameterValue("kickLP")->load()) : 0.0f;
+        const float kick = enabled ? processLayerFilter(0, rawKick) : 0.0f;
         const float duckTarget = std::abs(kick) > 0.025f ? 1.0f : 0.0f;
         if (duckTarget > duckEnvelope)
             duckEnvelope = duckTarget;
@@ -229,25 +239,15 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
         float generated = 0.0f;
         if (enabled)
         {
-            const float sub = processLayerFilter(1, nextSine(subPhase, subTune),
-                parameters.getRawParameterValue("subHP")->load(),
-                parameters.getRawParameterValue("subLP")->load());
-            const float bass = processLayerFilter(2, nextSine(bassPhase, bassTune),
-                parameters.getRawParameterValue("bassHP")->load(),
-                parameters.getRawParameterValue("bassLP")->load());
-            const float lowRumble = processLayerFilter(3, nextSine(rumblePhase, rumbleTune),
-                parameters.getRawParameterValue("rumbleHP")->load(),
-                parameters.getRawParameterValue("rumbleLP")->load());
+            const float sub = processLayerFilter(1, nextSine(subPhase, subTune));
+            const float bass = processLayerFilter(2, nextSine(bassPhase, bassTune));
+            const float lowRumble = processLayerFilter(3, nextSine(rumblePhase, rumbleTune));
             const float midSource = nextSine(midRumblePhase, midRumbleTune)
                 + 0.32f * std::sin(static_cast<float>(midRumblePhase * 1.503));
-            const float midRumble = processLayerFilter(4, midSource,
-                parameters.getRawParameterValue("midRumbleHP")->load(),
-                parameters.getRawParameterValue("midRumbleLP")->load());
+            const float midRumble = processLayerFilter(4, midSource);
             const float highSource = nextSine(highRumblePhase, highRumbleTune)
                 + 0.22f * std::sin(static_cast<float>(highRumblePhase * 1.997));
-            const float highRumble = processLayerFilter(5, highSource,
-                parameters.getRawParameterValue("highRumbleHP")->load(),
-                parameters.getRawParameterValue("highRumbleLP")->load());
+            const float highRumble = processLayerFilter(5, highSource);
             generated += sub * subLevel;
             generated += bass * bassLevel;
             generated += lowRumble * rumbleLevel;
