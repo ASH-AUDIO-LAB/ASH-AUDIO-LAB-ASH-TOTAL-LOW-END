@@ -27,6 +27,10 @@ ASHTotalLowEndAudioProcessor::createParameterLayout()
     p.push_back(std::make_unique<Float>("bassTune", "Bass Tune", juce::NormalisableRange<float>(35.0f, 180.0f), 68.0f));
     p.push_back(std::make_unique<Float>("rumbleLevel", "Rumble Level", juce::NormalisableRange<float>(0.0f, 1.0f), 0.0f));
     p.push_back(std::make_unique<Float>("rumbleTune", "Rumble Tune", juce::NormalisableRange<float>(30.0f, 120.0f), 48.0f));
+    p.push_back(std::make_unique<Float>("midRumbleLevel", "Mid Rumble", juce::NormalisableRange<float>(0.0f, 1.0f), 0.0f));
+    p.push_back(std::make_unique<Float>("midRumbleTune", "Mid Rumble Tune", juce::NormalisableRange<float>(80.0f, 320.0f), 145.0f));
+    p.push_back(std::make_unique<Float>("highRumbleLevel", "High Rumble", juce::NormalisableRange<float>(0.0f, 1.0f), 0.0f));
+    p.push_back(std::make_unique<Float>("highRumbleTune", "High Rumble Tune", juce::NormalisableRange<float>(180.0f, 900.0f), 320.0f));
     p.push_back(std::make_unique<Float>("duckAmount", "Auto Duck", juce::NormalisableRange<float>(0.0f, 1.0f), 0.75f));
     p.push_back(std::make_unique<Float>("duckRelease", "Duck Release", juce::NormalisableRange<float>(40.0f, 500.0f), 180.0f));
     p.push_back(std::make_unique<Float>("drive", "Drive", juce::NormalisableRange<float>(0.0f, 1.0f), 0.12f));
@@ -37,7 +41,7 @@ ASHTotalLowEndAudioProcessor::createParameterLayout()
 void ASHTotalLowEndAudioProcessor::prepareToPlay(double sr, int)
 {
     sampleRateHz = sr;
-    kickPhase = subPhase = bassPhase = rumblePhase = 0.0;
+    kickPhase = subPhase = bassPhase = rumblePhase = midRumblePhase = highRumblePhase = 0.0;
     kickEnvelope = duckEnvelope = 0.0f;
     previousBeat = -1;
 }
@@ -117,6 +121,10 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
     const float subTune = parameters.getRawParameterValue("subTune")->load();
     const float bassTune = parameters.getRawParameterValue("bassTune")->load();
     const float rumbleTune = parameters.getRawParameterValue("rumbleTune")->load();
+    const float midRumbleLevel = parameters.getRawParameterValue("midRumbleLevel")->load();
+    const float midRumbleTune = parameters.getRawParameterValue("midRumbleTune")->load();
+    const float highRumbleLevel = parameters.getRawParameterValue("highRumbleLevel")->load();
+    const float highRumbleTune = parameters.getRawParameterValue("highRumbleTune")->load();
     const float duckAmount = parameters.getRawParameterValue("duckAmount")->load();
     const float releaseMs = parameters.getRawParameterValue("duckRelease")->load();
     const float drive = parameters.getRawParameterValue("drive")->load();
@@ -143,6 +151,12 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
             generated += nextSine(subPhase, subTune) * subLevel;
             generated += nextSine(bassPhase, bassTune) * bassLevel;
             generated += nextSine(rumblePhase, rumbleTune) * rumbleLevel;
+            generated += (nextSine(midRumblePhase, midRumbleTune)
+                         + 0.32f * nextSine(midRumblePhase, midRumbleTune * 1.503f))
+                         * midRumbleLevel * 0.62f;
+            generated += (nextSine(highRumblePhase, highRumbleTune)
+                         + 0.22f * nextSine(highRumblePhase, highRumbleTune * 1.997f))
+                         * highRumbleLevel * 0.42f;
         }
 
         const float wet = std::tanh((kick + generated * lowDuck) * (1.0f + drive * 8.0f))
