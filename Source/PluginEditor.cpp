@@ -330,7 +330,7 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
             "rumbleHP", "rumbleLP", "midRumbleHP", "midRumbleLP", "highRumbleHP", "highRumbleLP",
             "kickDrive", "subDrive", "bassDrive", "rumbleDrive", "midRumbleDrive", "highRumbleDrive",
             "kickDelay", "subDelay", "bassDelay", "rumbleDelay", "midRumbleDelay", "highRumbleDelay",
-            "delayTime", "delayFeedback", "kickReverb", "subReverb", "bassReverb", "rumbleReverb", "midRumbleReverb", "highRumbleReverb", "reverbRoom", "reverbDamping", "reverbWidth", "modRate", "kickMod", "subMod", "bassMod", "rumbleMod", "midRumbleMod", "highRumbleMod", "subEnv", "bassEnv", "rumbleEnv", "midRumbleEnv", "highRumbleEnv"
+            "delayTime", "delayFeedback", "kickReverb", "subReverb", "bassReverb", "rumbleReverb", "midRumbleReverb", "highRumbleReverb", "reverbRoom", "reverbDamping", "reverbWidth", "modRate", "kickMod", "subMod", "bassMod", "rumbleMod", "midRumbleMod", "highRumbleMod", "subEnv", "bassEnv", "rumbleEnv", "midRumbleEnv", "highRumbleEnv", "kickPitchDrop", "kickPitchTime"
         };
         auto isLocked = [this](const juce::String& id)
         {
