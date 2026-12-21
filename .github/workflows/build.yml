@@ -66,11 +66,25 @@ jobs:
           test -d "build/ASH_TOTAL_LOW_END_artefacts/Release/AU/ASH TOTAL LOW-END.component"
           test -d "build/ASH_TOTAL_LOW_END_artefacts/Release/VST3/ASH TOTAL LOW-END.vst3"
 
-      - name: Upload macOS plugin bundles
+      - name: Build macOS installer package
+        shell: bash
+        run: |
+          mkdir -p staging/Library/Audio/Plug-Ins/Components
+          mkdir -p staging/Library/Audio/Plug-Ins/VST3
+          ditto "build/ASH_TOTAL_LOW_END_artefacts/Release/AU/ASH TOTAL LOW-END.component" \
+            "staging/Library/Audio/Plug-Ins/Components/ASH TOTAL LOW-END.component"
+          ditto "build/ASH_TOTAL_LOW_END_artefacts/Release/VST3/ASH TOTAL LOW-END.vst3" \
+            "staging/Library/Audio/Plug-Ins/VST3/ASH TOTAL LOW-END.vst3"
+          pkgbuild --root staging --identifier audio.ash.total-low-end \
+            --version 0.1.0 --install-location / build/ASH-TOTAL-LOW-END-macOS.pkg
+          test -s build/ASH-TOTAL-LOW-END-macOS.pkg
+
+      - name: Upload macOS installer and plugin bundles
         uses: actions/upload-artifact@v4
         with:
-          name: ASH-TOTAL-LOW-END-macOS-AU-VST3
+          name: ASH-TOTAL-LOW-END-macOS-Installer-AU-VST3
           path: |
+            build/ASH-TOTAL-LOW-END-macOS.pkg
             build/ASH_TOTAL_LOW_END_artefacts/Release/AU/ASH TOTAL LOW-END.component
             build/ASH_TOTAL_LOW_END_artefacts/Release/VST3/ASH TOTAL LOW-END.vst3
           if-no-files-found: error
