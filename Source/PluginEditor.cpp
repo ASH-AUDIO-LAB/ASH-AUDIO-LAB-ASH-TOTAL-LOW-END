@@ -14,7 +14,7 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
         "rumbleHP", "rumbleLP", "midRumbleHP", "midRumbleLP",
         "highRumbleHP", "highRumbleLP", "mix", "eqLow", "eqLowMid", "eqHighMid", "eqHigh",
         "kickDrive", "subDrive", "bassDrive", "rumbleDrive", "midRumbleDrive", "highRumbleDrive", "kickDelay", "subDelay", "bassDelay", "rumbleDelay", "midRumbleDelay", "highRumbleDelay", "delayTime", "delayFeedback",
-        "kickReverb", "subReverb", "bassReverb", "rumbleReverb", "midRumbleReverb", "highRumbleReverb", "reverbRoom", "reverbDamping", "reverbWidth", "modRate", "kickMod", "subMod", "bassMod", "rumbleMod", "midRumbleMod", "highRumbleMod"
+        "kickReverb", "subReverb", "bassReverb", "rumbleReverb", "midRumbleReverb", "highRumbleReverb", "reverbRoom", "reverbDamping", "reverbWidth", "modRate", "kickMod", "subMod", "bassMod", "rumbleMod", "midRumbleMod", "highRumbleMod", "subEnv", "bassEnv", "rumbleEnv", "midRumbleEnv", "highRumbleEnv"
     };
     const std::array<const char*, controlCount> names {
         "KICK LEVEL", "KICK DECAY", "KICK CLICK", "KICK TUNE",
@@ -25,7 +25,7 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
         "LOW RUMBLE HP", "LOW RUMBLE LP", "MID RUMBLE HP", "MID RUMBLE LP",
         "HIGH RUMBLE HP", "HIGH RUMBLE LP", "DRY / WET", "MASTER LOW", "MASTER LOW MID", "MASTER HIGH MID", "MASTER HIGH",
         "KICK DRIVE", "SUB DRIVE", "BASS DRIVE", "LOW RUMBLE DRIVE", "MID RUMBLE DRIVE", "HIGH RUMBLE DRIVE", "KICK DELAY", "SUB DELAY", "BASS DELAY", "LOW RUMBLE DELAY", "MID RUMBLE DELAY", "HIGH RUMBLE DELAY", "DELAY TIME", "DELAY FEEDBACK",
-        "KICK REVERB", "SUB REVERB", "BASS REVERB", "LOW RUMBLE REVERB", "MID RUMBLE REVERB", "HIGH RUMBLE REVERB", "ROOM SIZE", "DAMPING", "STEREO WIDTH", "LFO RATE", "KICK MOD", "SUB MOD", "BASS MOD", "RUMBLE MOD", "MID MOD", "HIGH MOD"
+        "KICK REVERB", "SUB REVERB", "BASS REVERB", "LOW RUMBLE REVERB", "MID RUMBLE REVERB", "HIGH RUMBLE REVERB", "ROOM SIZE", "DAMPING", "STEREO WIDTH", "LFO RATE", "KICK MOD", "SUB MOD", "BASS MOD", "RUMBLE MOD", "MID MOD", "HIGH MOD", "SUB ENV", "BASS ENV", "RUMBLE ENV", "MID ENV", "HIGH ENV"
     };
 
     engineAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment>(
@@ -164,7 +164,7 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
 
     presetSelector.onChange = [this]
     {
-        const std::array<const char*, 65> allIds {
+        const std::array<const char*, 70> allIds {
             "kickLevel", "kickDecay", "kickClick", "kickTune", "subLevel", "subTune",
             "bassLevel", "bassTune", "rumbleLevel", "rumbleTune", "midRumbleLevel", "midRumbleTune",
             "highRumbleLevel", "highRumbleTune", "duckAmount", "duckRelease", "drive", "output", "mix",
@@ -173,7 +173,7 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
             "midRumbleHP", "midRumbleLP", "highRumbleHP", "highRumbleLP",
             "kickDrive", "subDrive", "bassDrive", "rumbleDrive", "midRumbleDrive", "highRumbleDrive",
             "kickDelay", "subDelay", "bassDelay", "rumbleDelay", "midRumbleDelay", "highRumbleDelay",
-            "delayTime", "delayFeedback", "kickReverb", "subReverb", "bassReverb", "rumbleReverb", "midRumbleReverb", "highRumbleReverb", "reverbRoom", "reverbDamping", "reverbWidth", "modRate", "kickMod", "subMod", "bassMod", "rumbleMod", "midRumbleMod", "highRumbleMod"
+            "delayTime", "delayFeedback", "kickReverb", "subReverb", "bassReverb", "rumbleReverb", "midRumbleReverb", "highRumbleReverb", "reverbRoom", "reverbDamping", "reverbWidth", "modRate", "kickMod", "subMod", "bassMod", "rumbleMod", "midRumbleMod", "highRumbleMod", "subEnv", "bassEnv", "rumbleEnv", "midRumbleEnv", "highRumbleEnv"
         };
         for (const auto* id : allIds)
             if (auto* parameter = processor.parameters.getParameter(id))
@@ -322,7 +322,7 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
     randomButton.onClick = [this]
     {
         juce::Random random;
-        const std::array<const char*, 59> ids {
+        const std::array<const char*, 64> ids {
             "kickLevel", "kickDecay", "kickClick", "kickTune", "subLevel", "subTune",
             "bassLevel", "bassTune", "rumbleLevel", "rumbleTune", "midRumbleLevel", "midRumbleTune",
             "highRumbleLevel", "highRumbleTune", "duckAmount", "duckRelease", "drive",
@@ -330,7 +330,7 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
             "rumbleHP", "rumbleLP", "midRumbleHP", "midRumbleLP", "highRumbleHP", "highRumbleLP",
             "kickDrive", "subDrive", "bassDrive", "rumbleDrive", "midRumbleDrive", "highRumbleDrive",
             "kickDelay", "subDelay", "bassDelay", "rumbleDelay", "midRumbleDelay", "highRumbleDelay",
-            "delayTime", "delayFeedback", "kickReverb", "subReverb", "bassReverb", "rumbleReverb", "midRumbleReverb", "highRumbleReverb", "reverbRoom", "reverbDamping", "reverbWidth", "modRate", "kickMod", "subMod", "bassMod", "rumbleMod", "midRumbleMod", "highRumbleMod"
+            "delayTime", "delayFeedback", "kickReverb", "subReverb", "bassReverb", "rumbleReverb", "midRumbleReverb", "highRumbleReverb", "reverbRoom", "reverbDamping", "reverbWidth", "modRate", "kickMod", "subMod", "bassMod", "rumbleMod", "midRumbleMod", "highRumbleMod", "subEnv", "bassEnv", "rumbleEnv", "midRumbleEnv", "highRumbleEnv"
         };
         auto isLocked = [this](const juce::String& id)
         {
