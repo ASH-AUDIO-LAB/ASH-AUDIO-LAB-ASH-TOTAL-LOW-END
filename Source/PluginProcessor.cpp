@@ -618,7 +618,7 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
                 else if (mode == 3) // High-pass
                 {
                     auto& state = chainFilterState[stage][static_cast<size_t>(ch)];
-                    state = chainHighPassCoefficient * (state + mixed - state);
+                    state += chainHighPassCoefficient * (mixed - state);
                     mixed -= state;
                 }
                 else if (mode == 4) // Echo
