@@ -458,7 +458,7 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
         static_cast<int>(sampleRateHz * parameters.getRawParameterValue("delayTime")->load() * 0.001f));
     const float chainFeedback = parameters.getRawParameterValue("delayFeedback")->load();
     const float chainDrive = drive;
-    const float chainLowPassCoefficient = std::exp(-juce::MathConstants<float>::twoPi * 8500.0f
+    const float chainLowPassCoefficient = 1.0f - std::exp(-juce::MathConstants<float>::twoPi * 8500.0f
                                                     / static_cast<float>(sampleRateHz));
     const float chainHighPassCoefficient = std::exp(-juce::MathConstants<float>::twoPi * 35.0f
                                                      / static_cast<float>(sampleRateHz));
