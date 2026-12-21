@@ -238,6 +238,17 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
     const int layerDelaySamples = juce::jlimit(1, static_cast<int>(sampleRateHz),
         static_cast<int>(sampleRateHz * parameters.getRawParameterValue("delayTime")->load() * 0.001f));
     const float layerDelayFeedback = parameters.getRawParameterValue("delayFeedback")->load();
+
+    // Skip inactive voices entirely: no oscillator, filter, saturation or delay work.
+    // A voice remains active when its delay send is enabled so existing tails can be generated.
+    const std::array<float, 6> layerLevels {{
+        kickLevel, subLevel, bassLevel, rumbleLevel, midRumbleLevel, highRumbleLevel
+    }};
+    std::array<bool, 6> layerActive {};
+    for (size_t layer = 0; layer < layerActive.size(); ++layer)
+        layerActive[layer] = enabled
+            && (layerLevels[layer] > 0.0001f || delaySend[layer] > 0.0001f);
+
     const float output = parameters.getRawParameterValue("output")->load();
     const float mix = parameters.getRawParameterValue("mix")->load();
     const std::array<const char*, 4> eqIds { "eqLow", "eqLowMid", "eqHighMid", "eqHigh" };
@@ -284,11 +295,12 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
 
     for (int i = 0; i < numSamples; ++i)
     {
-        if (enabled && i == kickTriggerSample)
+        if (layerActive[0] && i == kickTriggerSample)
             kickEnvelope = 1.0f;
 
-        const float rawKick = enabled ? nextKickSample(kickBaseFrequency, kickClickAmount, kickDecaySeconds) * kickLevel : 0.0f;
-        const float kickFiltered = enabled ? processLayerFilter(0, rawKick) : 0.0f;
+        const float rawKick = layerActive[0]
+            ? nextKickSample(kickBaseFrequency, kickClickAmount, kickDecaySeconds) * kickLevel : 0.0f;
+        const float kickFiltered = layerActive[0] ? processLayerFilter(0, rawKick) : 0.0f;
         const float kick = processLayerDelay(0, std::tanh(kickFiltered * (1.0f + layerDrive[0] * 12.0f)), delaySend[0], layerDelaySamples, layerDelayFeedback);
         const float duckTarget = std::abs(kick) > 0.025f ? 1.0f : 0.0f;
         if (duckTarget > duckEnvelope)
@@ -314,21 +326,33 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
         const float combinedDuck = juce::jmax(duckEnvelope, externalDuckEnvelope);
         const float lowDuck = 1.0f - duckAmount * combinedDuck;
         float generated = 0.0f;
-        if (enabled)
+        if (layerActive[1])
         {
             const float sub = processLayerDelay(1, std::tanh(processLayerFilter(1, nextSine(subPhase, subTune)) * (1.0f + layerDrive[1] * 12.0f)), delaySend[1], layerDelaySamples, layerDelayFeedback);
+            generated += sub * subLevel;
+        }
+        if (layerActive[2])
+        {
             const float bass = processLayerDelay(2, std::tanh(processLayerFilter(2, nextSine(bassPhase, bassTune)) * (1.0f + layerDrive[2] * 12.0f)), delaySend[2], layerDelaySamples, layerDelayFeedback);
+            generated += bass * bassLevel;
+        }
+        if (layerActive[3])
+        {
             const float lowRumble = processLayerDelay(3, std::tanh(processLayerFilter(3, nextSine(rumblePhase, rumbleTune)) * (1.0f + layerDrive[3] * 12.0f)), delaySend[3], layerDelaySamples, layerDelayFeedback);
+            generated += lowRumble * rumbleLevel;
+        }
+        if (layerActive[4])
+        {
             const float midSource = nextSine(midRumblePhase, midRumbleTune)
                 + 0.32f * std::sin(static_cast<float>(midRumblePhase * 1.503));
             const float midRumble = processLayerDelay(4, std::tanh(processLayerFilter(4, midSource) * (1.0f + layerDrive[4] * 12.0f)), delaySend[4], layerDelaySamples, layerDelayFeedback);
+            generated += midRumble * midRumbleLevel * 0.62f;
+        }
+        if (layerActive[5])
+        {
             const float highSource = nextSine(highRumblePhase, highRumbleTune)
                 + 0.22f * std::sin(static_cast<float>(highRumblePhase * 1.997));
             const float highRumble = processLayerDelay(5, std::tanh(processLayerFilter(5, highSource) * (1.0f + layerDrive[5] * 12.0f)), delaySend[5], layerDelaySamples, layerDelayFeedback);
-            generated += sub * subLevel;
-            generated += bass * bassLevel;
-            generated += lowRumble * rumbleLevel;
-            generated += midRumble * midRumbleLevel * 0.62f;
             generated += highRumble * highRumbleLevel * 0.42f;
         }
 
