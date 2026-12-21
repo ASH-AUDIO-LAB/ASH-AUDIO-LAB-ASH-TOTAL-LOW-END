@@ -195,7 +195,6 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
     const int sidechainChannels = sidechainBuffer.getNumChannels();
     const bool externalSidechainActive = isBusEnabled(true, 1) && sidechainChannels > 0;
     constexpr float sidechainThreshold = 0.003f;
-    const float sidechainAttack = 0.0f;
     const std::array<const char*, 6> hpIds {
         "kickHP", "subHP", "bassHP", "rumbleHP", "midRumbleHP", "highRumbleHP"
     };
