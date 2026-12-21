@@ -37,7 +37,7 @@ public:
 
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
-    float nextKickSample(float baseFrequency, float clickAmount, float decaySeconds);
+    float nextKickSample(float baseFrequency, float clickAmount, float decaySeconds, float pitchDrop, float pitchTime);
     float nextSine(double& phase, float frequency);
     float processLayerFilter(int layer, float input);
     float processLayerDelay(int layer, float input, float send, int delaySamples, float feedback);
