@@ -512,7 +512,7 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
 
         float reverbInput = 0.0f;
         for (size_t layer = 0; layer < layerSignal.size(); ++layer)
-            reverbInput += layerSignal[layer] * reverbSend[layer];
+            reverbInput += layerSignal[layer] * reverbSend[layer] * modulatedLevel[layer];
         float reverbLeft = reverbInput;
         float reverbRight = reverbInput;
         layerReverb.processStereo(&reverbLeft, &reverbRight, 1);
