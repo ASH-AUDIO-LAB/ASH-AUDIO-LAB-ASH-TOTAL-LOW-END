@@ -1,5 +1,6 @@
 #pragma once
 #include <JuceHeader.h>
+#include <array>
 
 class ASHTotalLowEndAudioProcessor final : public juce::AudioProcessor
 {
@@ -35,6 +36,7 @@ private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
     float nextKickSample();
     float nextSine(double& phase, float frequency);
+    float processLayerFilter(int layer, float input, float highPassHz, float lowPassHz);
 
     double sampleRateHz = 44100.0;
     double kickPhase = 0.0;
@@ -47,6 +49,9 @@ private:
     float duckEnvelope = 0.0f;
     float externalDuckEnvelope = 0.0f;
     float kickPitchHz = 150.0f;
+    std::array<float, 6> filterLowState {};
+    std::array<float, 6> filterHighInputState {};
+    std::array<float, 6> filterHighOutputState {};
     int64_t previousBeat = -1;
     juce::Random random;
 
