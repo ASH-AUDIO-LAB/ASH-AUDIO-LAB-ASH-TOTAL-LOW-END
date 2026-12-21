@@ -11,13 +11,17 @@ public:
     void paint(juce::Graphics&) override;
     void resized() override;
 private:
-    static constexpr int controlCount = 58;
+    static constexpr int controlCount = 74;
     ASHTotalLowEndAudioProcessor& processor;
     std::array<juce::Slider, controlCount> sliders;
     std::array<juce::Label, controlCount> labels;
     std::array<std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>, controlCount> attachments;
     juce::ToggleButton engineButton { "ENGINE ON" };
     juce::ComboBox presetSelector;
+    juce::ComboBox saturationSelector;
+    juce::ComboBox delaySyncSelector;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> delaySyncAttachment;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> saturationAttachment;
     juce::TextButton randomButton { "RANDOMIZE" };
     std::array<juce::ToggleButton, 6> layerLocks;
     juce::TextButton saveButton { "SAVE" };
@@ -25,6 +29,7 @@ private:
     juce::TextButton storeAButton { "STORE A" };
     juce::TextButton storeBButton { "STORE B" };
     juce::TextButton swapButton { "A / B" };
+    juce::TextButton analyzeKickButton { "ANALYZE KICK + BASS" };
     juce::ValueTree snapshotA, snapshotB;
     std::unique_ptr<juce::FileChooser> fileChooser;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> engineAttachment;

@@ -33,10 +33,11 @@ public:
     void setStateInformation(const void*, int) override;
 
     juce::AudioProcessorValueTreeState parameters;
+    bool analyzeKickFile(const juce::File& audioFile);
 
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
-    float nextKickSample(float baseFrequency, float clickAmount, float decaySeconds);
+    float nextKickSample(float baseFrequency, float clickAmount, float decaySeconds, float pitchDrop, float pitchTime);
     float nextSine(double& phase, float frequency);
     float processLayerFilter(int layer, float input);
     float processLayerDelay(int layer, float input, float send, int delaySamples, float feedback);
@@ -48,6 +49,8 @@ private:
     double rumblePhase = 0.0;
     double midRumblePhase = 0.0;
     double highRumblePhase = 0.0;
+    double modulationPhase = 0.0;
+    std::array<float, 5> layerEnvelope {{ 1.0f, 1.0f, 1.0f, 1.0f, 1.0f }};
     float kickEnvelope = 0.0f;
     float duckEnvelope = 0.0f;
     float externalDuckEnvelope = 0.0f;
