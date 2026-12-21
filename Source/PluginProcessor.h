@@ -54,6 +54,8 @@ private:
     std::array<float, 6> filterLowCoefficient {};
     std::array<float, 6> filterHighInputState {};
     std::array<float, 6> filterHighOutputState {};
+    std::array<std::array<juce::dsp::IIR::Filter<float>, 2>, 4> masterEq;
+    std::array<float, 4> previousEqGain {{ 99.0f, 99.0f, 99.0f, 99.0f }};
     int64_t previousBeat = -1;
     double previousPpqPosition = -1.0;
     juce::Random random;
