@@ -49,3 +49,45 @@ cmake --build build --config Release
 ## Verification
 
 GitHub Actions builds the AU and VST3 bundles on macOS 15, checks that both bundles exist, and uploads them as an artifact when the build succeeds. A source commit is not a verified installer; use only the artifact from a successful run.
+
+
+## External kick analysis and complementary bass
+
+Use **ANALYZE KICK + BASS** to load a kick audio file (WAV, AIFF, FLAC, OGG or MP3). Offline analysis estimates dominant low-frequency pitch, transient strength and decay, then sets the kick controls and creates a complementary sub/bass starting point with frequency separation and ducking. This is an analysis-assisted starting point, not source separation or automatic stem extraction; audition and fine-tune the result in context.
+
+
+## Per-layer modulation
+
+A shared low-frequency oscillator now provides independent modulation depth for kick, sub, bass and each rumble band, with a rate control. Each layer has its own depth; leave it at zero for a static signal or raise it for controlled movement and evolving hypnotic low-end. The LFO runs in the audio engine and does not require external MIDI.
+
+
+## Tempo-triggered layer envelopes
+
+Sub, bass and all three rumble layers have independent decay controls. Their envelopes retrigger on each host-transport beat, allowing short percussive low-end shapes or long overlapping tails. At the maximum decay setting they remain close to sustained voices. Kick decay remains independently controlled by its dedicated kick envelope.
+
+
+## Kick pitch-sweep design
+
+Kick pitch-drop depth and sweep speed are now independent parameters. Shape the initial downward frequency movement from a subtle weight shift to a hard transient dive, and tune how quickly it settles on the base frequency. This complements the existing kick tuning, click and decay controls.
+
+
+## Selectable saturation characters
+
+Choose between three global saturation curves: tube-style tanh, hard clipping, and a softer rational clipper. The selected character is shared by the master drive and all per-layer saturation stages, while each layer retains its own drive amount. The choice is stored with the plug-in state and presets.
+
+
+## External sidechain calibration
+
+The external sidechain now has independent threshold and sensitivity controls. Set the threshold to ignore bleed/noise from the trigger bus, then adjust sensitivity for the desired duck depth. The external sidechain still requires an Ableton Live sidechain route into the plug-in's dedicated sidechain input; internal kick ducking remains available separately.
+
+
+## Tempo-synchronised delay
+
+Layer delay can now run free in milliseconds or synchronise to host tempo using bar, half-note, quarter, eighth, dotted-eighth, sixteenth and eighth-note triplet divisions. If the host does not provide a valid tempo, the engine falls back to the free delay-time value. Each layer retains its independent delay send and shared feedback setting.
+
+
+## Editable ASH Chain Generator
+
+The master output now includes four serial processing slots. Each slot can be set independently to **Bypass, Saturation, Low-pass, High-pass, or Echo**. The order is the order of the four slots, so moving a module means assigning it to a different slot; the audio callback executes that order on the live signal. Slot selections are saved with the host state and ASH presets. Echo uses the existing delay-time and feedback controls. The chain is applied after the generated/dry blend and before the four-band master EQ, leaving the per-layer synthesis, filtering, saturation, delay sends and reverb sends intact.
+
+The four slots are intentionally lightweight: one-pole filters, bounded delay buffers allocated during prepareToPlay, and a simple saturator. No memory allocation or file I/O is performed in the audio callback.
