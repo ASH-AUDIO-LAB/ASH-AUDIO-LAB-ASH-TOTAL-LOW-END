@@ -2,17 +2,24 @@
 
 ASH Audio Lab — low-end instrument/effect for Ableton Live 12.
 
-## Project status
-Early development scaffold. This repository is the source of truth; no ZIP handoffs are required.
+## Implemented in the current source
+- Synthesized kick with pitch drop, body, transient/noise click and adjustable decay.
+- Independent sub, bass, low-rumble, mid-rumble and high-rumble voices.
+- Internal kick-triggered ducking.
+- Dedicated stereo external sidechain input with peak detection and adjustable duck release.
+- Drive/saturation and output control.
+- AU and VST3 targets for macOS.
+- APVTS parameter state persistence for DAW project recall.
 
-## Planned architecture
-- Kick synthesis: pitch envelope, body, transient/click, decay and saturation.
-- Independent sub, bass, low-rumble, mid-rumble and high-rumble layers.
-- Per-layer filtering, EQ, envelopes and effects.
-- Internal kick-to-layer ducking plus an external sidechain input path.
-- Presets, randomization with parameter locks, A/B and editable processing chains.
-- Low-CPU modes and profiling for multiple instances.
-- macOS AU and VST3 builds.
+## Development roadmap
+- Sample-accurate host-tempo kick triggering and transport edge-case handling.
+- Per-layer filters, EQ, envelopes, reverb, delay, feedback and modulation.
+- Kick analysis and bass-generation workflow for imported audio.
+- Presets, A/B, randomization with locks and saved variations.
+- Editable processing-chain generator and low-CPU modes.
+- Automated DSP tests, plugin validation and CPU profiling at multiple instances.
+
+The sonic direction is dark, hypnotic, deep and controlled: original ASH sound design, not copies of other artists' presets or recordings.
 
 ## Build
 Requirements: macOS, Xcode Command Line Tools, CMake 3.22+, and internet access on first configure to fetch JUCE.
@@ -23,7 +30,4 @@ cmake --build build --config Release
 ```
 
 ## Verification
-GitHub Actions builds AU and VST3 on macOS. A successful build artifact is a development build, not yet a release installer. Audio behaviour, latency, CPU and Ableton Live 12 compatibility still require testing.
-
-## Audio design note
-The initial DSP milestone is intentionally conservative. External-track sidechain cannot be inferred magically: Ableton must route a sidechain signal to the plugin's dedicated input bus. Internal ducking can operate on the plugin's own generated kick.
+GitHub Actions builds the AU and VST3 bundles on macOS 15 and uploads them as a workflow artifact when the build and bundle checks pass. A source commit is not a verified installer; use the artifact from a successful run.
