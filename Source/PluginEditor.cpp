@@ -58,6 +58,15 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
     presetSelector.addItem("23  NIGHT SHIFT", 23);
     presetSelector.addItem("24  TOTAL PRESSURE", 24);
     presetSelector.setSelectedId(1, juce::dontSendNotification);
+    saturationSelector.addItem("TUBE", 1);
+    saturationSelector.addItem("HARD CLIP", 2);
+    saturationSelector.addItem("SOFT CLIP", 3);
+    saturationSelector.setColour(juce::ComboBox::backgroundColourId, juce::Colour(0xff171a1f));
+    saturationSelector.setColour(juce::ComboBox::textColourId, juce::Colour(0xffe6e8eb));
+    saturationSelector.setColour(juce::ComboBox::outlineColourId, juce::Colour(0xff343941));
+    saturationAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment>(
+        processor.parameters, "saturationMode", saturationSelector);
+    addAndMakeVisible(saturationSelector);
     presetSelector.setColour(juce::ComboBox::backgroundColourId, juce::Colour(0xff171a1f));
     presetSelector.setColour(juce::ComboBox::textColourId, juce::Colour(0xffe6e8eb));
     presetSelector.setColour(juce::ComboBox::outlineColourId, juce::Colour(0xff343941));
@@ -403,6 +412,7 @@ void ASHTotalLowEndAudioProcessorEditor::resized()
     swapButton.setBounds(842, 64, 72, 24);
     analyzeKickButton.setBounds(920, 64, 154, 24);
     presetSelector.setBounds(510, 28, 230, 28);
+    saturationSelector.setBounds(886, 28, 188, 28);
     randomButton.setBounds(750, 28, 130, 28);
     for (size_t i = 0; i < layerLocks.size(); ++i)
         layerLocks[i].setBounds(28 + static_cast<int>(i) * 78, 88, 76, 18);
