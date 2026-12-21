@@ -34,6 +34,8 @@ juce_add_plugin(ASH_TOTAL_LOW_END
     COPY_PLUGIN_AFTER_BUILD TRUE
 )
 
+juce_generate_juce_header(ASH_TOTAL_LOW_END)
+
 target_sources(ASH_TOTAL_LOW_END PRIVATE
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp
