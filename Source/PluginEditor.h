@@ -18,6 +18,8 @@ private:
     std::array<std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>, controlCount> attachments;
     juce::ToggleButton engineButton { "ENGINE ON" };
     juce::ComboBox presetSelector;
+    juce::ComboBox saturationSelector;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> saturationAttachment;
     juce::TextButton randomButton { "RANDOMIZE" };
     std::array<juce::ToggleButton, 6> layerLocks;
     juce::TextButton saveButton { "SAVE" };
