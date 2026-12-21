@@ -20,6 +20,8 @@ private:
     juce::ComboBox presetSelector;
     juce::ComboBox saturationSelector;
     juce::ComboBox delaySyncSelector;
+    std::array<juce::ComboBox, 4> chainSlots;
+    std::array<std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment>, 4> chainAttachments;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> delaySyncAttachment;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> saturationAttachment;
     juce::TextButton randomButton { "RANDOMIZE" };
