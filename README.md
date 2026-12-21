@@ -2,26 +2,34 @@
 
 ASH Audio Lab — low-end instrument/effect for Ableton Live 12.
 
-## Implemented in the current source
-- Synthesized kick with pitch drop, body, transient/noise click and adjustable decay.
+## Current implementation
+
+- Synthesized kick with pitch drop, body, transient/noise click, decay and tuning.
 - Independent sub, bass, low-rumble, mid-rumble and high-rumble voices.
-- Internal kick-triggered ducking.
-- Dedicated stereo external sidechain input with peak detection and adjustable duck release.
-- Drive/saturation and output control.
-- AU and VST3 targets for macOS.
-- APVTS parameter state persistence for DAW project recall.
+- Independent high-pass and low-pass controls for the kick and each generated layer.
+- Stereo four-band parametric master EQ (low, low-mid, high-mid, high).
+- Internal kick-triggered ducking and dedicated stereo external sidechain input.
+- Adjustable sidechain release, drive/saturation, output and dry/wet blend.
+- Eight factory sound profiles plus controlled randomization.
+- Host transport/tempo synchronization with PPQ-based sample-position triggering.
+- APVTS state persistence for DAW project recall.
+- macOS AU and VST3 targets.
 
-## Development roadmap
-- Sample-accurate host-tempo kick triggering and transport edge-case handling.
-- Per-layer filters, EQ, envelopes, reverb, delay, feedback and modulation.
-- Kick analysis and bass-generation workflow for imported audio.
-- Presets, A/B, randomization with locks and saved variations.
-- Editable processing-chain generator and low-CPU modes.
-- Automated DSP tests, plugin validation and CPU profiling at multiple instances.
+## Sound direction
 
-The sonic direction is dark, hypnotic, deep and controlled: original ASH sound design, not copies of other artists' presets or recordings.
+Dark, hypnotic, deep and controlled low-end for underground techno. The sound design is original ASH Audio Lab material, not copies of other artists' recordings or presets.
+
+## Next development blocks
+
+- Save/load user presets and A/B snapshots.
+- Per-layer envelopes, saturation, reverb, delay and modulation.
+- Audio analysis workflow: analyse an imported kick and generate complementary bass/rumble.
+- Editable chain generator and locked random variations.
+- CPU modes, oversampling options, automated DSP tests and multi-instance profiling.
+- Final AU/VST3 validation in Ableton Live 12.
 
 ## Build
+
 Requirements: macOS, Xcode Command Line Tools, CMake 3.22+, and internet access on first configure to fetch JUCE.
 
 ```bash
@@ -30,4 +38,5 @@ cmake --build build --config Release
 ```
 
 ## Verification
-GitHub Actions builds the AU and VST3 bundles on macOS 15 and uploads them as a workflow artifact when the build and bundle checks pass. A source commit is not a verified installer; use the artifact from a successful run.
+
+GitHub Actions builds the AU and VST3 bundles on macOS 15, checks that both bundles exist, and uploads them as an artifact when the build succeeds. A source commit is not a verified installer; use only the artifact from a successful run.
