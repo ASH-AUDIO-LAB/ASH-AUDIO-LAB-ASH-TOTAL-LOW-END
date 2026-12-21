@@ -36,7 +36,7 @@ private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
     float nextKickSample();
     float nextSine(double& phase, float frequency);
-    float processLayerFilter(int layer, float input, float highPassHz, float lowPassHz);
+    float processLayerFilter(int layer, float input);
 
     double sampleRateHz = 44100.0;
     double kickPhase = 0.0;
@@ -50,6 +50,8 @@ private:
     float externalDuckEnvelope = 0.0f;
     float kickPitchHz = 150.0f;
     std::array<float, 6> filterLowState {};
+    std::array<float, 6> filterHighCoefficient {};
+    std::array<float, 6> filterLowCoefficient {};
     std::array<float, 6> filterHighInputState {};
     std::array<float, 6> filterHighOutputState {};
     int64_t previousBeat = -1;
