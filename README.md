@@ -14,6 +14,7 @@ ASH Audio Lab — low-end instrument/effect for Ableton Live 12.
 - 24 factory sound profiles spanning dry impact, deep sub, tribal drive, hypnotic rumble and industrial pressure.
 - Save/load user presets as portable `.ashpreset` files.
 - In-session A/B snapshots for fast sound comparison.
+- Six randomizer lock groups (kick, sub, bass, low rumble, mid rumble and high rumble) so sound variations can preserve selected layers.
 - Independent saturation and delay-send controls for kick, sub, bass, low rumble, mid rumble and high rumble.
 - Six independent delay feedback paths with shared delay-time and feedback controls.
 - Host transport/tempo synchronization with PPQ-based sample-position triggering.
