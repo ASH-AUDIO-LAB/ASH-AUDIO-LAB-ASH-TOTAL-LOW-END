@@ -4,7 +4,7 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
     ASHTotalLowEndAudioProcessor& p)
     : AudioProcessorEditor(&p), processor(p)
 {
-    setSize(1040, 850);
+    setSize(1100, 940);
     const std::array<const char*, controlCount> ids {
         "kickLevel", "kickDecay", "kickClick", "kickTune",
         "subLevel", "subTune", "bassLevel", "bassTune",
@@ -13,7 +13,8 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
         "kickHP", "kickLP", "subHP", "subLP", "bassHP", "bassLP",
         "rumbleHP", "rumbleLP", "midRumbleHP", "midRumbleLP",
         "highRumbleHP", "highRumbleLP", "mix", "eqLow", "eqLowMid", "eqHighMid", "eqHigh",
-        "kickDrive", "subDrive", "bassDrive", "rumbleDrive", "midRumbleDrive", "highRumbleDrive", "kickDelay", "subDelay", "bassDelay", "rumbleDelay", "midRumbleDelay", "highRumbleDelay", "delayTime", "delayFeedback"
+        "kickDrive", "subDrive", "bassDrive", "rumbleDrive", "midRumbleDrive", "highRumbleDrive", "kickDelay", "subDelay", "bassDelay", "rumbleDelay", "midRumbleDelay", "highRumbleDelay", "delayTime", "delayFeedback",
+        "kickReverb", "subReverb", "bassReverb", "rumbleReverb", "midRumbleReverb", "highRumbleReverb", "reverbRoom", "reverbDamping", "reverbWidth"
     };
     const std::array<const char*, controlCount> names {
         "KICK LEVEL", "KICK DECAY", "KICK CLICK", "KICK TUNE",
@@ -23,7 +24,8 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
         "KICK HP", "KICK LP", "SUB HP", "SUB LP", "BASS HP", "BASS LP",
         "LOW RUMBLE HP", "LOW RUMBLE LP", "MID RUMBLE HP", "MID RUMBLE LP",
         "HIGH RUMBLE HP", "HIGH RUMBLE LP", "DRY / WET", "MASTER LOW", "MASTER LOW MID", "MASTER HIGH MID", "MASTER HIGH",
-        "KICK DRIVE", "SUB DRIVE", "BASS DRIVE", "LOW RUMBLE DRIVE", "MID RUMBLE DRIVE", "HIGH RUMBLE DRIVE", "KICK DELAY", "SUB DELAY", "BASS DELAY", "LOW RUMBLE DELAY", "MID RUMBLE DELAY", "HIGH RUMBLE DELAY", "DELAY TIME", "DELAY FEEDBACK"
+        "KICK DRIVE", "SUB DRIVE", "BASS DRIVE", "LOW RUMBLE DRIVE", "MID RUMBLE DRIVE", "HIGH RUMBLE DRIVE", "KICK DELAY", "SUB DELAY", "BASS DELAY", "LOW RUMBLE DELAY", "MID RUMBLE DELAY", "HIGH RUMBLE DELAY", "DELAY TIME", "DELAY FEEDBACK",
+        "KICK REVERB", "SUB REVERB", "BASS REVERB", "LOW RUMBLE REVERB", "MID RUMBLE REVERB", "HIGH RUMBLE REVERB", "ROOM SIZE", "DAMPING", "STEREO WIDTH"
     };
 
     engineAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment>(
@@ -140,7 +142,7 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
 
     presetSelector.onChange = [this]
     {
-        const std::array<const char*, 49> allIds {
+        const std::array<const char*, 58> allIds {
             "kickLevel", "kickDecay", "kickClick", "kickTune", "subLevel", "subTune",
             "bassLevel", "bassTune", "rumbleLevel", "rumbleTune", "midRumbleLevel", "midRumbleTune",
             "highRumbleLevel", "highRumbleTune", "duckAmount", "duckRelease", "drive", "output", "mix",
@@ -149,7 +151,7 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
             "midRumbleHP", "midRumbleLP", "highRumbleHP", "highRumbleLP",
             "kickDrive", "subDrive", "bassDrive", "rumbleDrive", "midRumbleDrive", "highRumbleDrive",
             "kickDelay", "subDelay", "bassDelay", "rumbleDelay", "midRumbleDelay", "highRumbleDelay",
-            "delayTime", "delayFeedback"
+            "delayTime", "delayFeedback", "kickReverb", "subReverb", "bassReverb", "rumbleReverb", "midRumbleReverb", "highRumbleReverb", "reverbRoom", "reverbDamping", "reverbWidth"
         };
         for (const auto* id : allIds)
             if (auto* parameter = processor.parameters.getParameter(id))
@@ -298,7 +300,7 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
     randomButton.onClick = [this]
     {
         juce::Random random;
-        const std::array<const char*, 43> ids {
+        const std::array<const char*, 52> ids {
             "kickLevel", "kickDecay", "kickClick", "kickTune", "subLevel", "subTune",
             "bassLevel", "bassTune", "rumbleLevel", "rumbleTune", "midRumbleLevel", "midRumbleTune",
             "highRumbleLevel", "highRumbleTune", "duckAmount", "duckRelease", "drive",
@@ -306,7 +308,7 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
             "rumbleHP", "rumbleLP", "midRumbleHP", "midRumbleLP", "highRumbleHP", "highRumbleLP",
             "kickDrive", "subDrive", "bassDrive", "rumbleDrive", "midRumbleDrive", "highRumbleDrive",
             "kickDelay", "subDelay", "bassDelay", "rumbleDelay", "midRumbleDelay", "highRumbleDelay",
-            "delayTime", "delayFeedback"
+            "delayTime", "delayFeedback", "kickReverb", "subReverb", "bassReverb", "rumbleReverb", "midRumbleReverb", "highRumbleReverb", "reverbRoom", "reverbDamping", "reverbWidth"
         };
         auto isLocked = [this](const juce::String& id)
         {
@@ -381,8 +383,8 @@ void ASHTotalLowEndAudioProcessorEditor::resized()
     randomButton.setBounds(750, 28, 130, 28);
     for (size_t i = 0; i < layerLocks.size(); ++i)
         layerLocks[i].setBounds(28 + static_cast<int>(i) * 78, 88, 76, 18);
-    constexpr int columns = 7;
-    constexpr int rows = 7;
+    constexpr int columns = 8;
+    constexpr int rows = 8;
     const int left = 30;
     const int top = 116;
     const int cellW = (getWidth() - 60) / columns;
