@@ -54,3 +54,8 @@ GitHub Actions builds the AU and VST3 bundles on macOS 15, checks that both bund
 ## External kick analysis and complementary bass
 
 Use **ANALYZE KICK + BASS** to load a kick audio file (WAV, AIFF, FLAC, OGG or MP3). Offline analysis estimates dominant low-frequency pitch, transient strength and decay, then sets the kick controls and creates a complementary sub/bass starting point with frequency separation and ducking. This is an analysis-assisted starting point, not source separation or automatic stem extraction; audition and fine-tune the result in context.
+
+
+## Per-layer modulation
+
+A shared low-frequency oscillator now provides independent modulation depth for kick, sub, bass and each rumble band, with a rate control. Each layer has its own depth; leave it at zero for a static signal or raise it for controlled movement and evolving hypnotic low-end. The LFO runs in the audio engine and does not require external MIDI.
