@@ -69,3 +69,8 @@ Sub, bass and all three rumble layers have independent decay controls. Their env
 ## Kick pitch-sweep design
 
 Kick pitch-drop depth and sweep speed are now independent parameters. Shape the initial downward frequency movement from a subtle weight shift to a hard transient dive, and tune how quickly it settles on the base frequency. This complements the existing kick tuning, click and decay controls.
+
+
+## Selectable saturation characters
+
+Choose between three global saturation curves: tube-style tanh, hard clipping, and a softer rational clipper. The selected character is shared by the master drive and all per-layer saturation stages, while each layer retains its own drive amount. The choice is stored with the plug-in state and presets.
