@@ -29,6 +29,99 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
     addAndMakeVisible(engineButton);
     engineButton.setColour(juce::ToggleButton::textColourId, juce::Colour(0xffe6e8eb));
 
+    presetSelector.addItem("01  DARK FOUNDATION", 1);
+    presetSelector.addItem("02  DRY PRESSURE", 2);
+    presetSelector.addItem("03  INDUSTRIAL WEIGHT", 3);
+    presetSelector.addItem("04  HYPNOTIC RUMBLE", 4);
+    presetSelector.addItem("05  DEEP WAREHOUSE", 5);
+    presetSelector.addItem("06  TRIBAL DRIVE", 6);
+    presetSelector.addItem("07  SUB PRESSURE", 7);
+    presetSelector.addItem("08  RAW IMPACT", 8);
+    presetSelector.setSelectedId(1, juce::dontSendNotification);
+    presetSelector.setColour(juce::ComboBox::backgroundColourId, juce::Colour(0xff171a1f));
+    presetSelector.setColour(juce::ComboBox::textColourId, juce::Colour(0xffe6e8eb));
+    presetSelector.setColour(juce::ComboBox::outlineColourId, juce::Colour(0xff343941));
+    addAndMakeVisible(presetSelector);
+    randomButton.setColour(juce::TextButton::buttonColourId, juce::Colour(0xff34302c));
+    randomButton.setColour(juce::TextButton::textColourOffId, juce::Colour(0xffe6e8eb));
+    addAndMakeVisible(randomButton);
+
+    presetSelector.onChange = [this]
+    {
+        auto set = [this](const char* id, float value)
+        {
+            if (auto* parameter = processor.parameters.getParameter(id))
+                parameter->setValueNotifyingHost(parameter->getNormalisableRange().convertTo0to1(value));
+        };
+        switch (presetSelector.getSelectedId())
+        {
+            case 1:
+                set("kickLevel", 0.82f); set("kickDecay", 0.46f); set("kickClick", 0.14f);
+                set("kickTune", 49.0f); set("subLevel", 0.62f); set("subTune", 38.0f);
+                set("bassLevel", 0.12f); set("rumbleLevel", 0.20f); set("midRumbleLevel", 0.05f);
+                set("highRumbleLevel", 0.02f); set("drive", 0.15f); set("duckAmount", 0.78f);
+                set("kickHP", 22.0f); set("kickLP", 11000.0f); set("subLP", 95.0f);
+                set("rumbleLP", 150.0f); break;
+            case 2:
+                set("kickLevel", 0.88f); set("kickDecay", 0.30f); set("kickClick", 0.08f);
+                set("kickTune", 54.0f); set("subLevel", 0.48f); set("subTune", 43.0f);
+                set("bassLevel", 0.08f); set("rumbleLevel", 0.04f); set("midRumbleLevel", 0.0f);
+                set("highRumbleLevel", 0.0f); set("drive", 0.08f); set("duckAmount", 0.62f);
+                set("kickLP", 8500.0f); set("subLP", 82.0f); break;
+            case 3:
+                set("kickLevel", 0.78f); set("kickDecay", 0.58f); set("kickClick", 0.32f);
+                set("kickTune", 46.0f); set("subLevel", 0.40f); set("subTune", 36.0f);
+                set("bassLevel", 0.22f); set("rumbleLevel", 0.26f); set("midRumbleLevel", 0.18f);
+                set("highRumbleLevel", 0.12f); set("drive", 0.42f); set("duckAmount", 0.82f);
+                set("kickLP", 12500.0f); set("rumbleLP", 210.0f); set("highRumbleHP", 260.0f); break;
+            case 4:
+                set("kickLevel", 0.76f); set("kickDecay", 0.52f); set("kickClick", 0.10f);
+                set("kickTune", 50.0f); set("subLevel", 0.55f); set("subTune", 40.0f);
+                set("bassLevel", 0.10f); set("rumbleLevel", 0.36f); set("rumbleTune", 52.0f);
+                set("midRumbleLevel", 0.24f); set("highRumbleLevel", 0.08f);
+                set("drive", 0.18f); set("duckAmount", 0.74f); set("rumbleLP", 190.0f); break;
+            case 5:
+                set("kickLevel", 0.80f); set("kickDecay", 0.64f); set("kickClick", 0.12f);
+                set("kickTune", 45.0f); set("subLevel", 0.68f); set("subTune", 34.0f);
+                set("bassLevel", 0.16f); set("rumbleLevel", 0.30f); set("midRumbleLevel", 0.10f);
+                set("highRumbleLevel", 0.04f); set("drive", 0.22f); set("duckAmount", 0.88f);
+                set("subLP", 76.0f); set("rumbleLP", 125.0f); break;
+            case 6:
+                set("kickLevel", 0.76f); set("kickDecay", 0.40f); set("kickClick", 0.28f);
+                set("kickTune", 58.0f); set("subLevel", 0.42f); set("subTune", 45.0f);
+                set("bassLevel", 0.28f); set("bassTune", 82.0f); set("rumbleLevel", 0.12f);
+                set("midRumbleLevel", 0.28f); set("highRumbleLevel", 0.22f);
+                set("drive", 0.30f); set("duckAmount", 0.68f); break;
+            case 7:
+                set("kickLevel", 0.70f); set("kickDecay", 0.78f); set("kickClick", 0.05f);
+                set("kickTune", 42.0f); set("subLevel", 0.82f); set("subTune", 30.0f);
+                set("bassLevel", 0.04f); set("rumbleLevel", 0.18f); set("midRumbleLevel", 0.02f);
+                set("highRumbleLevel", 0.0f); set("drive", 0.12f); set("duckAmount", 0.92f);
+                set("subLP", 68.0f); break;
+            case 8:
+                set("kickLevel", 0.90f); set("kickDecay", 0.34f); set("kickClick", 0.42f);
+                set("kickTune", 62.0f); set("subLevel", 0.38f); set("subTune", 48.0f);
+                set("bassLevel", 0.12f); set("rumbleLevel", 0.08f); set("midRumbleLevel", 0.16f);
+                set("highRumbleLevel", 0.18f); set("drive", 0.48f); set("duckAmount", 0.72f);
+                set("kickLP", 16000.0f); break;
+            default: break;
+        }
+    };
+
+    randomButton.onClick = [this]
+    {
+        juce::Random random;
+        const std::array<const char*, 14> ids {
+            "kickLevel", "kickDecay", "kickClick", "kickTune", "subLevel", "subTune",
+            "bassLevel", "bassTune", "rumbleLevel", "rumbleTune", "midRumbleLevel",
+            "highRumbleLevel", "drive", "duckAmount"
+        };
+        for (const auto* id : ids)
+            if (auto* parameter = processor.parameters.getParameter(id))
+                parameter->setValueNotifyingHost(random.nextFloat());
+        presetSelector.setSelectedId(0, juce::dontSendNotification);
+    };
+
     for (int i = 0; i < controlCount; ++i)
     {
         auto& slider = sliders[static_cast<size_t>(i)];
@@ -75,7 +168,9 @@ void ASHTotalLowEndAudioProcessorEditor::paint(juce::Graphics& g)
 
 void ASHTotalLowEndAudioProcessorEditor::resized()
 {
-    engineButton.setBounds(getWidth() - 154, 28, 126, 28);
+    engineButton.setBounds(getWidth() - 142, 28, 116, 28);
+    presetSelector.setBounds(535, 28, 230, 28);
+    randomButton.setBounds(780, 28, 128, 28);
     constexpr int columns = 5;
     constexpr int rows = 7;
     const int left = 30;
