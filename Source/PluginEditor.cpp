@@ -77,6 +77,25 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
     delaySyncAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment>(
         processor.parameters, "delaySync", delaySyncSelector);
     addAndMakeVisible(delaySyncSelector);
+    const std::array<const char*, 4> chainIds { "chainSlot1", "chainSlot2", "chainSlot3", "chainSlot4" };
+    const std::array<const char*, 4> chainLabels { "CHAIN 1", "CHAIN 2", "CHAIN 3", "CHAIN 4" };
+    for (size_t i = 0; i < chainSlots.size(); ++i)
+    {
+        auto& slot = chainSlots[i];
+        slot.addItem("BYPASS", 1);
+        slot.addItem("SATURATION", 2);
+        slot.addItem("LOW-PASS", 3);
+        slot.addItem("HIGH-PASS", 4);
+        slot.addItem("ECHO", 5);
+        slot.setSelectedId(1, juce::dontSendNotification);
+        slot.setTooltip(juce::String(chainLabels[i]) + " — serial master-chain module; reorder by changing the slot assignments");
+        slot.setColour(juce::ComboBox::backgroundColourId, juce::Colour(0xff171a1f));
+        slot.setColour(juce::ComboBox::textColourId, juce::Colour(0xffe6e8eb));
+        slot.setColour(juce::ComboBox::outlineColourId, juce::Colour(0xff343941));
+        addAndMakeVisible(slot);
+        chainAttachments[i] = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment>(
+            processor.parameters, chainIds[i], slot);
+    }
     addAndMakeVisible(saturationSelector);
     presetSelector.setColour(juce::ComboBox::backgroundColourId, juce::Colour(0xff171a1f));
     presetSelector.setColour(juce::ComboBox::textColourId, juce::Colour(0xffe6e8eb));
@@ -425,6 +444,8 @@ void ASHTotalLowEndAudioProcessorEditor::resized()
     presetSelector.setBounds(510, 28, 230, 28);
     saturationSelector.setBounds(886, 28, 188, 28);
     delaySyncSelector.setBounds(510, 88, 190, 24);
+    for (size_t i = 0; i < chainSlots.size(); ++i)
+        chainSlots[i].setBounds(710 + static_cast<int>(i) * 91, 88, 86, 24);
     randomButton.setBounds(750, 28, 130, 28);
     for (size_t i = 0; i < layerLocks.size(); ++i)
         layerLocks[i].setBounds(28 + static_cast<int>(i) * 78, 88, 76, 18);
