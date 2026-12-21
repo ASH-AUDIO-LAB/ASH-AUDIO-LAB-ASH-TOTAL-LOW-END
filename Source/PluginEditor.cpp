@@ -14,7 +14,7 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
         "rumbleHP", "rumbleLP", "midRumbleHP", "midRumbleLP",
         "highRumbleHP", "highRumbleLP", "mix", "eqLow", "eqLowMid", "eqHighMid", "eqHigh",
         "kickDrive", "subDrive", "bassDrive", "rumbleDrive", "midRumbleDrive", "highRumbleDrive", "kickDelay", "subDelay", "bassDelay", "rumbleDelay", "midRumbleDelay", "highRumbleDelay", "delayTime", "delayFeedback",
-        "kickReverb", "subReverb", "bassReverb", "rumbleReverb", "midRumbleReverb", "highRumbleReverb", "reverbRoom", "reverbDamping", "reverbWidth"
+        "kickReverb", "subReverb", "bassReverb", "rumbleReverb", "midRumbleReverb", "highRumbleReverb", "reverbRoom", "reverbDamping", "reverbWidth", "modRate", "kickMod", "subMod", "bassMod", "rumbleMod", "midRumbleMod", "highRumbleMod"
     };
     const std::array<const char*, controlCount> names {
         "KICK LEVEL", "KICK DECAY", "KICK CLICK", "KICK TUNE",
@@ -25,7 +25,7 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
         "LOW RUMBLE HP", "LOW RUMBLE LP", "MID RUMBLE HP", "MID RUMBLE LP",
         "HIGH RUMBLE HP", "HIGH RUMBLE LP", "DRY / WET", "MASTER LOW", "MASTER LOW MID", "MASTER HIGH MID", "MASTER HIGH",
         "KICK DRIVE", "SUB DRIVE", "BASS DRIVE", "LOW RUMBLE DRIVE", "MID RUMBLE DRIVE", "HIGH RUMBLE DRIVE", "KICK DELAY", "SUB DELAY", "BASS DELAY", "LOW RUMBLE DELAY", "MID RUMBLE DELAY", "HIGH RUMBLE DELAY", "DELAY TIME", "DELAY FEEDBACK",
-        "KICK REVERB", "SUB REVERB", "BASS REVERB", "LOW RUMBLE REVERB", "MID RUMBLE REVERB", "HIGH RUMBLE REVERB", "ROOM SIZE", "DAMPING", "STEREO WIDTH"
+        "KICK REVERB", "SUB REVERB", "BASS REVERB", "LOW RUMBLE REVERB", "MID RUMBLE REVERB", "HIGH RUMBLE REVERB", "ROOM SIZE", "DAMPING", "STEREO WIDTH", "LFO RATE", "KICK MOD", "SUB MOD", "BASS MOD", "RUMBLE MOD", "MID MOD", "HIGH MOD"
     };
 
     engineAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment>(
@@ -173,7 +173,7 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
             "midRumbleHP", "midRumbleLP", "highRumbleHP", "highRumbleLP",
             "kickDrive", "subDrive", "bassDrive", "rumbleDrive", "midRumbleDrive", "highRumbleDrive",
             "kickDelay", "subDelay", "bassDelay", "rumbleDelay", "midRumbleDelay", "highRumbleDelay",
-            "delayTime", "delayFeedback", "kickReverb", "subReverb", "bassReverb", "rumbleReverb", "midRumbleReverb", "highRumbleReverb", "reverbRoom", "reverbDamping", "reverbWidth"
+            "delayTime", "delayFeedback", "kickReverb", "subReverb", "bassReverb", "rumbleReverb", "midRumbleReverb", "highRumbleReverb", "reverbRoom", "reverbDamping", "reverbWidth", "modRate", "kickMod", "subMod", "bassMod", "rumbleMod", "midRumbleMod", "highRumbleMod"
         };
         for (const auto* id : allIds)
             if (auto* parameter = processor.parameters.getParameter(id))
@@ -330,7 +330,7 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
             "rumbleHP", "rumbleLP", "midRumbleHP", "midRumbleLP", "highRumbleHP", "highRumbleLP",
             "kickDrive", "subDrive", "bassDrive", "rumbleDrive", "midRumbleDrive", "highRumbleDrive",
             "kickDelay", "subDelay", "bassDelay", "rumbleDelay", "midRumbleDelay", "highRumbleDelay",
-            "delayTime", "delayFeedback", "kickReverb", "subReverb", "bassReverb", "rumbleReverb", "midRumbleReverb", "highRumbleReverb", "reverbRoom", "reverbDamping", "reverbWidth"
+            "delayTime", "delayFeedback", "kickReverb", "subReverb", "bassReverb", "rumbleReverb", "midRumbleReverb", "highRumbleReverb", "reverbRoom", "reverbDamping", "reverbWidth", "modRate", "kickMod", "subMod", "bassMod", "rumbleMod", "midRumbleMod", "highRumbleMod"
         };
         auto isLocked = [this](const juce::String& id)
         {
@@ -406,7 +406,7 @@ void ASHTotalLowEndAudioProcessorEditor::resized()
     randomButton.setBounds(750, 28, 130, 28);
     for (size_t i = 0; i < layerLocks.size(); ++i)
         layerLocks[i].setBounds(28 + static_cast<int>(i) * 78, 88, 76, 18);
-    constexpr int columns = 8;
+    constexpr int columns = 9;
     constexpr int rows = 8;
     const int left = 30;
     const int top = 116;
