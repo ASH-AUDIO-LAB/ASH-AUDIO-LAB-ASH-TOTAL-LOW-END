@@ -19,6 +19,13 @@ private:
     juce::ToggleButton engineButton { "ENGINE ON" };
     juce::ComboBox presetSelector;
     juce::TextButton randomButton { "RANDOMIZE" };
+    juce::TextButton saveButton { "SAVE" };
+    juce::TextButton loadButton { "LOAD" };
+    juce::TextButton storeAButton { "STORE A" };
+    juce::TextButton storeBButton { "STORE B" };
+    juce::TextButton swapButton { "A / B" };
+    juce::ValueTree snapshotA, snapshotB;
+    std::unique_ptr<juce::FileChooser> fileChooser;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> engineAttachment;
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(ASHTotalLowEndAudioProcessorEditor)
 };
