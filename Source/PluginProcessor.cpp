@@ -487,6 +487,7 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
                                                  / static_cast<float>(sampleRateHz));
     }
 
+    std::array<float, 6> modulatedLevel {};
     for (int i = 0; i < numSamples; ++i)
     {
         if (i == kickTriggerSample)
@@ -497,7 +498,6 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
         if (modulationPhase >= juce::MathConstants<double>::twoPi)
             modulationPhase -= juce::MathConstants<double>::twoPi;
         const float modulationWave = 0.5f + 0.5f * std::sin(static_cast<float>(modulationPhase));
-        std::array<float, 6> modulatedLevel {};
         for (size_t layer = 0; layer < modulatedLevel.size(); ++layer)
             modulatedLevel[layer] = 1.0f - modulationDepth[layer] * (1.0f - modulationWave);
         for (size_t layer = 0; layer < layerEnvelope.size(); ++layer)
