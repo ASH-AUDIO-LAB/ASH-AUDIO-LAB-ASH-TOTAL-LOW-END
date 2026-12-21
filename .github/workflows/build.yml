@@ -10,10 +10,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ash-total-low-end-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
   build-macos:
     # macOS 14 runner image is no longer a safe baseline; use the supported macOS 15 image.
