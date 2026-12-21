@@ -202,6 +202,8 @@ ASHTotalLowEndAudioProcessor::createParameterLayout()
         juce::StringArray { "TUBE", "HARD CLIP", "SOFT CLIP" }, 0));
     p.push_back(std::make_unique<Float>("sidechainThreshold", "Sidechain Threshold", juce::NormalisableRange<float>(0.0001f, 0.05f, 0.0001f, 0.35f), 0.003f));
     p.push_back(std::make_unique<Float>("sidechainSensitivity", "Sidechain Sensitivity", juce::NormalisableRange<float>(0.5f, 20.0f, 0.1f, 0.5f), 5.0f));
+    p.push_back(std::make_unique<juce::AudioParameterChoice>("delaySync", "Delay Sync",
+        juce::StringArray { "FREE", "1 BAR", "1/2", "1/4", "1/8", "1/8 DOTTED", "1/16", "1/8 TRIPLET" }, 0));
     return { p.begin(), p.end() };
 }
 
@@ -384,8 +386,18 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
     std::array<float, 6> delaySend {};
     for (size_t layer = 0; layer < delaySend.size(); ++layer)
         delaySend[layer] = parameters.getRawParameterValue(delayIds[layer])->load();
-    const int layerDelaySamples = juce::jlimit(1, static_cast<int>(sampleRateHz),
+    int layerDelaySamples = juce::jlimit(1, static_cast<int>(sampleRateHz),
         static_cast<int>(sampleRateHz * parameters.getRawParameterValue("delayTime")->load() * 0.001f));
+    const int delaySync = static_cast<int>(parameters.getRawParameterValue("delaySync")->load());
+    if (delaySync > 0)
+    {
+        constexpr std::array<double, 8> beatLengths {{ 0.0, 4.0, 2.0, 1.0, 0.5, 0.75, 0.25, 1.0 / 3.0 }};
+        if (auto* head = getPlayHead())
+            if (auto position = head->getPosition())
+                if (auto bpm = position->getBpm(); bpm.hasValue() && *bpm > 0.0)
+                    layerDelaySamples = juce::jlimit(1, static_cast<int>(sampleRateHz),
+                        static_cast<int>(sampleRateHz * 60.0 / *bpm * beatLengths[static_cast<size_t>(delaySync)]));
+    }
     const float layerDelayFeedback = parameters.getRawParameterValue("delayFeedback")->load();
     const float modulationRate = parameters.getRawParameterValue("modRate")->load();
     const std::array<const char*, 5> envelopeIds {
