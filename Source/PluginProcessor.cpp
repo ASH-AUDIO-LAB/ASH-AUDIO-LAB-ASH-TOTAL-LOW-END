@@ -196,6 +196,8 @@ ASHTotalLowEndAudioProcessor::createParameterLayout()
     p.push_back(std::make_unique<Float>("rumbleEnv", "Rumble Envelope Decay", juce::NormalisableRange<float>(0.05f, 10.0f, 0.01f, 0.4f), 10.0f));
     p.push_back(std::make_unique<Float>("midRumbleEnv", "Mid Envelope Decay", juce::NormalisableRange<float>(0.05f, 10.0f, 0.01f, 0.4f), 10.0f));
     p.push_back(std::make_unique<Float>("highRumbleEnv", "High Envelope Decay", juce::NormalisableRange<float>(0.05f, 10.0f, 0.01f, 0.4f), 10.0f));
+    p.push_back(std::make_unique<Float>("kickPitchDrop", "Kick Pitch Drop", juce::NormalisableRange<float>(0.0f, 300.0f, 0.1f, 0.5f), 115.0f));
+    p.push_back(std::make_unique<Float>("kickPitchTime", "Kick Pitch Time", juce::NormalisableRange<float>(5.0f, 100.0f, 0.1f, 0.5f), 25.0f));
     return { p.begin(), p.end() };
 }
 
@@ -273,13 +275,13 @@ float ASHTotalLowEndAudioProcessor::processLayerDelay(int layer, float input, fl
     return input + delayed * send;
 }
 
-float ASHTotalLowEndAudioProcessor::nextKickSample(float base, float clickAmount, float decay)
+float ASHTotalLowEndAudioProcessor::nextKickSample(float base, float clickAmount, float decay, float pitchDrop, float pitchTime)
 {
     if (kickEnvelope <= 0.00001f)
         return 0.0f;
 
     const float elapsed = 1.0f - kickEnvelope;
-    kickPitchHz = base + 115.0f * std::exp(-elapsed * 25.0f);
+    kickPitchHz = base + pitchDrop * std::exp(-elapsed * pitchTime);
     const float body = nextSine(kickPhase, kickPitchHz) * kickEnvelope;
     const float click = (random.nextFloat() * 2.0f - 1.0f)
                       * clickAmount * std::exp(-elapsed * 190.0f);
@@ -431,6 +433,8 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
     const float kickBaseFrequency = parameters.getRawParameterValue("kickTune")->load();
     const float kickClickAmount = parameters.getRawParameterValue("kickClick")->load();
     const float kickDecaySeconds = parameters.getRawParameterValue("kickDecay")->load();
+    const float kickPitchDrop = parameters.getRawParameterValue("kickPitchDrop")->load();
+    const float kickPitchTime = parameters.getRawParameterValue("kickPitchTime")->load();
     const float duckCoefficient = std::exp(-1.0f /
         (static_cast<float>(sampleRateHz) * releaseMs * 0.001f));
     auto sidechainBuffer = getBusBuffer(buffer, true, 1);
@@ -461,7 +465,7 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
             kickEnvelope = 1.0f;
 
         const float rawKick = layerActive[0]
-            ? nextKickSample(kickBaseFrequency, kickClickAmount, kickDecaySeconds) * kickLevel * modulatedLevel[0] : 0.0f;
+            ? nextKickSample(kickBaseFrequency, kickClickAmount, kickDecaySeconds, kickPitchDrop, kickPitchTime) * kickLevel * modulatedLevel[0] : 0.0f;
         const float kickFiltered = layerActive[0] ? processLayerFilter(0, rawKick) : 0.0f;
         const float kick = processLayerDelay(0, std::tanh(kickFiltered * (1.0f + layerDrive[0] * 12.0f)), delaySend[0], layerDelaySamples, layerDelayFeedback);
         std::array<float, 6> layerSignal {};
