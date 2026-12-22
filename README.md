@@ -98,4 +98,4 @@ The four slots are intentionally lightweight: one-pole filters, bounded delay bu
 
 ## Industrial editor layout
 
-The editor uses a dark graphite surface with ASH amber accents and a wider 8-column control grid. Controls are visually grouped into four processing areas: Kick/Core, Filters/Master EQ, Drive/Delay, and Space/Modulation. Section accents and tooltips improve navigation without changing parameter IDs, automation mapping, or DSP behavior. The editor opens at 1240 × 1160 to give the rotary controls more room.
+The editor uses a dark graphite surface with ASH amber accents and a wider 8-column control grid. Controls are visually grouped into four processing areas: Kick/Core, Filters/Master EQ, Drive/Delay, and Space/Modulation. Section accents and tooltips improve navigation without changing parameter IDs, automation mapping, or DSP behavior. The editor opens at 1240 × 980 and is resizable (1080 × 900 minimum) so the full control surface is more practical on common desktop displays.
