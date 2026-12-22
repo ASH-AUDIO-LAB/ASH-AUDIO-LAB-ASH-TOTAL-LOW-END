@@ -21,7 +21,7 @@ public:
     bool acceptsMidi() const override { return false; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
-    double getTailLengthSeconds() const override { return 1.5; }
+    double getTailLengthSeconds() const override { return 5.0; }
 
     int getNumPrograms() override { return 1; }
     int getCurrentProgram() override { return 0; }
@@ -33,10 +33,11 @@ public:
     void setStateInformation(const void*, int) override;
 
     juce::AudioProcessorValueTreeState parameters;
+    bool analyzeKickFile(const juce::File& audioFile);
 
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
-    float nextKickSample(float baseFrequency, float clickAmount, float decaySeconds);
+    float nextKickSample(float baseFrequency, float clickAmount, float decaySeconds, float pitchDrop, float pitchTime);
     float nextSine(double& phase, float frequency);
     float processLayerFilter(int layer, float input);
     float processLayerDelay(int layer, float input, float send, int delaySamples, float feedback);
@@ -48,6 +49,8 @@ private:
     double rumblePhase = 0.0;
     double midRumblePhase = 0.0;
     double highRumblePhase = 0.0;
+    double modulationPhase = 0.0;
+    std::array<float, 5> layerEnvelope {{ 1.0f, 1.0f, 1.0f, 1.0f, 1.0f }};
     float kickEnvelope = 0.0f;
     float duckEnvelope = 0.0f;
     float externalDuckEnvelope = 0.0f;
@@ -60,6 +63,10 @@ private:
     std::array<std::vector<float>, 6> layerDelayBuffers;
     std::array<int, 6> layerDelayWrite {};
     std::array<std::array<juce::dsp::IIR::Filter<float>, 2>, 4> masterEq;
+    juce::Reverb layerReverb;
+    std::array<std::array<std::vector<float>, 2>, 4> chainDelayBuffers;
+    std::array<std::array<int, 2>, 4> chainDelayWrite {};
+    std::array<std::array<float, 2>, 4> chainFilterState {};
     std::array<float, 4> previousEqGain {{ 99.0f, 99.0f, 99.0f, 99.0f }};
     int64_t previousBeat = -1;
     double previousPpqPosition = -1.0;
