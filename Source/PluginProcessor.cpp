@@ -518,7 +518,13 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
     for (int i = 0; i < numSamples; ++i)
     {
         if (i == kickTriggerSample)
+        {
+            // A transport beat must retrigger both the kick voice and the
+            // companion layer envelopes. Without this assignment the kick
+            // envelope remains at zero after prepareToPlay and is silent.
+            kickEnvelope = 1.0f;
             layerEnvelope.fill(1.0f);
+        }
 
         modulationPhase += juce::MathConstants<double>::twoPi
             * static_cast<double>(modulationRate) / sampleRateHz;
