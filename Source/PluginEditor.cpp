@@ -4,7 +4,9 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
     ASHTotalLowEndAudioProcessor& p)
     : AudioProcessorEditor(&p), processor(p)
 {
-    setSize(1240, 1160);
+    setSize(1240, 980);
+    setResizable(true, true);
+    setResizeLimits(1080, 900, 1680, 1300);
     const std::array<const char*, controlCount> ids {
         "kickLevel", "kickDecay", "kickClick", "kickTune",
         "subLevel", "subTune", "bassLevel", "bassTune",
