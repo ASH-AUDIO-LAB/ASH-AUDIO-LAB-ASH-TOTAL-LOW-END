@@ -232,9 +232,18 @@ void ASHTotalLowEndAudioProcessor::prepareToPlay(double sr, int)
     filterHighOutputState.fill(0.0f);
     filterHighCoefficient.fill(0.0f);
     filterLowCoefficient.fill(0.0f);
-    for (auto& band : masterEq)
-        for (auto& channel : band)
+    constexpr std::array<float, 4> eqFrequencies {{ 90.0f, 300.0f, 1800.0f, 8000.0f }};
+    for (size_t band = 0; band < masterEq.size(); ++band)
+    {
+        const float frequency = juce::jmin(eqFrequencies[band], static_cast<float>(sr * 0.45));
+        const auto initialCoefficients =
+            juce::dsp::IIR::ArrayCoefficients<float>::makePeakFilter(sr, frequency, 0.707f, 1.0f);
+        for (auto& channel : masterEq[band])
+        {
+            channel.coefficients = new juce::dsp::IIR::Coefficients<float>(initialCoefficients);
             channel.reset();
+        }
+    }
     previousEqGain.fill(99.0f);
     previousBeat = -1;
     previousPpqPosition = -1.0;
@@ -479,11 +488,15 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
         const float gainDb = parameters.getRawParameterValue(eqIds[band])->load();
         if (std::abs(gainDb - previousEqGain[band]) > 0.001f)
         {
-            auto coefficients = juce::dsp::IIR::Coefficients<float>::makePeakFilter(
-                sampleRateHz, eqFrequencies[band], 0.707f,
+            const float frequency = juce::jmin(eqFrequencies[band],
+                static_cast<float>(sampleRateHz * 0.45));
+            const auto coefficients = juce::dsp::IIR::ArrayCoefficients<float>::makePeakFilter(
+                sampleRateHz, frequency, 0.707f,
                 juce::Decibels::decibelsToGain(gainDb));
+            // Coefficient storage is allocated in prepareToPlay. Updating the
+            // existing arrays avoids ref-counted heap allocation on EQ moves.
             for (auto& channel : masterEq[band])
-                channel.coefficients = coefficients;
+                *channel.coefficients = coefficients;
             previousEqGain[band] = gainDb;
         }
     }
