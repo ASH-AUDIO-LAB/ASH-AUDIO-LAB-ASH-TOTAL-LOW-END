@@ -4,7 +4,7 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
     ASHTotalLowEndAudioProcessor& p)
     : AudioProcessorEditor(&p), processor(p)
 {
-    setSize(1100, 940);
+    setSize(1180, 1040);
     const std::array<const char*, controlCount> ids {
         "kickLevel", "kickDecay", "kickClick", "kickTune",
         "subLevel", "subTune", "bassLevel", "bassTune",
@@ -394,13 +394,13 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
         auto& label = labels[static_cast<size_t>(i)];
         label.setText(names[static_cast<size_t>(i)], juce::dontSendNotification);
         label.setColour(juce::Label::textColourId, juce::Colour(0xffaeb3bd));
-        label.setFont(juce::Font(juce::FontOptions(10.5f, juce::Font::bold)));
+        label.setFont(juce::Font(juce::FontOptions(11.0f, juce::Font::bold)));
         label.setJustificationType(juce::Justification::centredLeft);
         addAndMakeVisible(label);
 
         slider.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
         slider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 72, 20);
-        slider.setColour(juce::Slider::rotarySliderFillColourId, juce::Colour(0xffd66a36));
+        slider.setColour(juce::Slider::rotarySliderFillColourId, juce::Colour(0xffe0783e));
         slider.setColour(juce::Slider::rotarySliderOutlineColourId, juce::Colour(0xff343941));
         slider.setColour(juce::Slider::textBoxTextColourId, juce::Colour(0xffe6e8eb));
         slider.setColour(juce::Slider::textBoxBackgroundColourId, juce::Colour(0xff171a1f));
@@ -414,22 +414,49 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
 
 void ASHTotalLowEndAudioProcessorEditor::paint(juce::Graphics& g)
 {
-    g.fillAll(juce::Colour(0xff0d0f12));
-    g.setColour(juce::Colour(0xffe7e9ed));
-    g.setFont(juce::Font(juce::FontOptions(25.0f, juce::Font::bold)));
-    g.drawText("ASH TOTAL LOW-END", 24, 18, 470, 34, juce::Justification::centredLeft);
-    g.setColour(juce::Colour(0xff858b95));
-    g.setFont(juce::Font(juce::FontOptions(10.5f)));
-    g.drawText("ASH AUDIO LAB   /   SYNTHESIS • LOW-END DESIGN", 26, 52, 500, 18,
+    g.fillAll(juce::Colour(0xff090b0e));
+    juce::ColourGradient headerGlow(juce::Colour(0xff20252c), 0.0f, 0.0f,
+                                    juce::Colour(0xff0b0d10), 0.0f, 118.0f, false);
+    g.setGradientFill(headerGlow);
+    g.fillRect(0, 0, getWidth(), 118);
+    g.setColour(juce::Colour(0xfff0f1f3));
+    g.setFont(juce::Font(juce::FontOptions(28.0f, juce::Font::bold)));
+    g.drawText("ASH", 25, 16, 76, 35, juce::Justification::centredLeft);
+    g.setColour(juce::Colour(0xffd66a36));
+    g.drawText("TOTAL LOW-END", 102, 16, 310, 35, juce::Justification::centredLeft);
+    g.setColour(juce::Colour(0xff9299a3));
+    g.setFont(juce::Font(juce::FontOptions(10.5f, juce::Font::bold)));
+    g.drawText("ASH AUDIO LAB     /     INDUSTRIAL LOW FREQUENCY DESIGN", 27, 53, 560, 17,
                juce::Justification::centredLeft);
     g.setColour(juce::Colour(0xffd66a36));
-    g.fillRect(26, 79, 52, 2);
-    g.setColour(juce::Colour(0xff1a1e24));
-    g.fillRoundedRectangle(18.0f, 98.0f, static_cast<float>(getWidth() - 36),
-                           static_cast<float>(getHeight() - 116), 9.0f);
-    g.setColour(juce::Colour(0xff343941));
-    g.drawRoundedRectangle(18.0f, 98.0f, static_cast<float>(getWidth() - 36),
-                           static_cast<float>(getHeight() - 116), 9.0f, 1.0f);
+    g.fillRect(27, 78, 64, 2);
+    g.setColour(juce::Colour(0xff171b21));
+    g.fillRoundedRectangle(18.0f, 98.0f, static_cast<float>(getWidth() - 36), 48.0f, 8.0f);
+    g.setColour(juce::Colour(0xff303741));
+    g.drawRoundedRectangle(18.0f, 98.0f, static_cast<float>(getWidth() - 36), 48.0f, 8.0f, 1.0f);
+    g.setColour(juce::Colour(0xff11151a));
+    g.fillRoundedRectangle(18.0f, 154.0f, static_cast<float>(getWidth() - 36),
+                           static_cast<float>(getHeight() - 172), 9.0f);
+    g.setColour(juce::Colour(0xff303741));
+    g.drawRoundedRectangle(18.0f, 154.0f, static_cast<float>(getWidth() - 36),
+                           static_cast<float>(getHeight() - 172), 9.0f, 1.0f);
+    constexpr int columns = 8;
+    constexpr int rows = 10;
+    const float left = 27.0f;
+    const float top = 164.0f;
+    const float cellW = static_cast<float>(getWidth() - 54) / columns;
+    const float cellH = static_cast<float>(getHeight() - 190) / rows;
+    for (int i = 0; i < controlCount; ++i)
+    {
+        const int col = i % columns;
+        const int row = i / columns;
+        const float x = left + col * cellW;
+        const float y = top + row * cellH;
+        g.setColour((row % 2 == 0) ? juce::Colour(0xff191e25) : juce::Colour(0xff151a20));
+        g.fillRoundedRectangle(x + 2.0f, y + 2.0f, cellW - 5.0f, cellH - 5.0f, 5.0f);
+        g.setColour(juce::Colour(0xff292f38));
+        g.drawRoundedRectangle(x + 2.0f, y + 2.0f, cellW - 5.0f, cellH - 5.0f, 5.0f, 0.7f);
+    }
 }
 
 void ASHTotalLowEndAudioProcessorEditor::resized()
@@ -449,19 +476,19 @@ void ASHTotalLowEndAudioProcessorEditor::resized()
     randomButton.setBounds(750, 28, 130, 28);
     for (size_t i = 0; i < layerLocks.size(); ++i)
         layerLocks[i].setBounds(28 + static_cast<int>(i) * 78, 88, 76, 18);
-    constexpr int columns = 10;
-    constexpr int rows = 8;
-    const int left = 30;
-    const int top = 116;
-    const int cellW = (getWidth() - 60) / columns;
-    const int cellH = (getHeight() - 132) / rows;
+    constexpr int columns = 8;
+    constexpr int rows = 10;
+    const int left = 27;
+    const int top = 164;
+    const int cellW = (getWidth() - 54) / columns;
+    const int cellH = (getHeight() - 190) / rows;
     for (int i = 0; i < controlCount; ++i)
     {
         const int col = i % columns;
         const int row = i / columns;
         const int x = left + col * cellW;
         const int y = top + row * cellH;
-        labels[static_cast<size_t>(i)].setBounds(x + 5, y, cellW - 10, 18);
-        sliders[static_cast<size_t>(i)].setBounds(x + 5, y + 14, cellW - 10, cellH - 16);
+        labels[static_cast<size_t>(i)].setBounds(x + 8, y + 5, cellW - 16, 18);
+        sliders[static_cast<size_t>(i)].setBounds(x + 7, y + 21, cellW - 14, cellH - 25);
     }
 }
