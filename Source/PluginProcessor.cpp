@@ -456,10 +456,13 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
             && (layerLevels[layer] > 0.0001f || delaySend[layer] > 0.0001f || reverbSend[layer] > 0.0001f);
 
     const float output = parameters.getRawParameterValue("output")->load();
+    constexpr std::array<const char*, 4> chainSlotIds {
+        "chainSlot1", "chainSlot2", "chainSlot3", "chainSlot4"
+    };
     std::array<int, 4> chainModes {};
-    for (int stage = 0; stage < 4; ++stage)
-        chainModes[static_cast<size_t>(stage)] = static_cast<int>(parameters.getRawParameterValue(
-            ("chainSlot" + juce::String(stage + 1)).toRawUTF8())->load());
+    for (size_t stage = 0; stage < chainModes.size(); ++stage)
+        chainModes[stage] = static_cast<int>(
+            parameters.getRawParameterValue(chainSlotIds[stage])->load());
     const int chainDelaySamples = juce::jlimit(1, static_cast<int>(sampleRateHz),
         static_cast<int>(sampleRateHz * parameters.getRawParameterValue("delayTime")->load() * 0.001f));
     const float chainFeedback = parameters.getRawParameterValue("delayFeedback")->load();
