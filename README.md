@@ -94,7 +94,7 @@ Layer delay can now run free in milliseconds or synchronise to host tempo using 
 
 The master output now includes four serial processing slots. Each slot can be set independently to **Bypass, Saturation, Low-pass, High-pass, or Echo**. The order is the order of the four slots, so moving a module means assigning it to a different slot; the audio callback executes that order on the live signal. Slot selections are saved with the host state and ASH presets. Echo uses the existing delay-time and feedback controls. The chain is applied after the generated/dry blend and before the four-band master EQ, leaving the per-layer synthesis, filtering, saturation, delay sends and reverb sends intact.
 
-The four slots are intentionally lightweight: one-pole filters, bounded delay buffers allocated during prepareToPlay, and a simple saturator. No memory allocation or file I/O is performed in the audio callback.
+The four slots are intentionally lightweight: one-pole filters, bounded delay buffers allocated during prepareToPlay, and a simple saturator. The chain stages perform no file I/O or buffer allocation in the audio callback.
 
 ## Industrial editor layout
 
