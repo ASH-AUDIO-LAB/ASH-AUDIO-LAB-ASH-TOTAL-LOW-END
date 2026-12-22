@@ -32,6 +32,7 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
         processor.parameters, "engineOn", engineButton);
     addAndMakeVisible(engineButton);
     engineButton.setColour(juce::ToggleButton::textColourId, juce::Colour(0xffe6e8eb));
+    engineButton.setTooltip("Enable or bypass the ASH low-end engine");
 
     presetSelector.addItem("01  DARK FOUNDATION", 1);
     presetSelector.addItem("02  DRY PRESSURE", 2);
@@ -97,6 +98,8 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
             processor.parameters, chainIds[i], slot);
     }
     addAndMakeVisible(saturationSelector);
+    presetSelector.setTooltip("Select one of 24 ASH low-end starting presets");
+    randomButton.setTooltip("Generate a new low-end variation; locked layers are preserved");
     presetSelector.setColour(juce::ComboBox::backgroundColourId, juce::Colour(0xff171a1f));
     presetSelector.setColour(juce::ComboBox::textColourId, juce::Colour(0xffe6e8eb));
     presetSelector.setColour(juce::ComboBox::outlineColourId, juce::Colour(0xff343941));
@@ -399,6 +402,8 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
         addAndMakeVisible(label);
 
         slider.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
+        slider.setDoubleClickReturnValue(true, 0.0);
+        slider.setTooltip(names[static_cast<size_t>(i)]);
         slider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 72, 20);
         slider.setColour(juce::Slider::rotarySliderFillColourId, juce::Colour(0xffe0783e));
         slider.setColour(juce::Slider::rotarySliderOutlineColourId, juce::Colour(0xff343941));
@@ -430,6 +435,10 @@ void ASHTotalLowEndAudioProcessorEditor::paint(juce::Graphics& g)
                juce::Justification::centredLeft);
     g.setColour(juce::Colour(0xffd66a36));
     g.fillRect(27, 78, 64, 2);
+    g.setColour(juce::Colour(0xff737b86));
+    g.setFont(juce::Font(juce::FontOptions(9.0f, juce::Font::bold)));
+    g.drawText("PRESET / RANDOM", 510, 14, 220, 12, juce::Justification::centredLeft);
+    g.drawText("OUTPUT CHARACTER", 886, 14, 188, 12, juce::Justification::centredLeft);
     g.setColour(juce::Colour(0xff171b21));
     g.fillRoundedRectangle(18.0f, 98.0f, static_cast<float>(getWidth() - 36), 48.0f, 8.0f);
     g.setColour(juce::Colour(0xff303741));
@@ -469,7 +478,7 @@ void ASHTotalLowEndAudioProcessorEditor::resized()
     swapButton.setBounds(842, 64, 72, 24);
     analyzeKickButton.setBounds(920, 64, 154, 24);
     presetSelector.setBounds(510, 28, 230, 28);
-    saturationSelector.setBounds(886, 28, 188, 28);
+    saturationSelector.setBounds(886, 28, 138, 28);
     delaySyncSelector.setBounds(510, 88, 190, 24);
     for (size_t i = 0; i < chainSlots.size(); ++i)
         chainSlots[i].setBounds(710 + static_cast<int>(i) * 91, 88, 86, 24);
