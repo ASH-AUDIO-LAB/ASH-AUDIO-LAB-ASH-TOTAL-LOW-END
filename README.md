@@ -29,13 +29,17 @@ Dark, hypnotic, deep and controlled low-end for underground techno. The sound de
 
 The 24 factory profiles are original synthesis starting points, not samples or copies of third-party artists. Each profile configures kick body/decay/click, sub and bass tuning, rumble density, filtering, ducking and saturation. Use SAVE to build a personal `.ashpreset` collection; A/B snapshots are temporary within the current plug-in session.
 
-## Remaining validation
+## Integrated build status
 
-- Per-layer envelopes, reverb, delay and modulation.
-- Audio analysis workflow: analyse an imported kick and generate complementary bass/rumble.
-- Editable chain generator and locked random variations.
-- Selectable ECO / NORMAL / HIGH / RENDER quality modes, oversampling options, automated DSP tests and multi-instance profiling.
-- Final AU/VST3 validation in Ableton Live 12.
+The current `main` branch includes the per-layer envelopes, shared reverb return with independent layer sends, delay and modulation, offline kick analysis with complementary bass setup, four-slot serial chain generator, and six randomizer lock groups. These features are included in the universal AU/VST3 build produced by GitHub Actions.
+
+## Remaining validation and roadmap
+
+- Test the installer and plug-in loading in Ableton Live 12 on both Apple Silicon and Intel macOS systems.
+- Measure CPU use at 1, 10 and 20 plug-in instances, including long reverb/delay tails.
+- Add selectable ECO / NORMAL / HIGH / RENDER quality modes and real oversampling choices after profiling establishes useful CPU/quality trade-offs.
+- Add automated DSP regression tests for pitch, envelope decay, filter stability, delay bounds, and sidechain response.
+- Review the UI at common Ableton window sizes and verify save/load, A/B snapshots, preset switching, and sidechain routing in a real host.
 
 ## Build
 
