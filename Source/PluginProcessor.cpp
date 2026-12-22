@@ -460,8 +460,8 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
     const float chainDrive = drive;
     const float chainLowPassCoefficient = 1.0f - std::exp(-juce::MathConstants<float>::twoPi * 8500.0f
                                                     / static_cast<float>(sampleRateHz));
-    const float chainHighPassCoefficient = std::exp(-juce::MathConstants<float>::twoPi * 35.0f
-                                                     / static_cast<float>(sampleRateHz));
+    const float chainHighPassCoefficient = 1.0f - std::exp(-juce::MathConstants<float>::twoPi * 35.0f
+                                                          / static_cast<float>(sampleRateHz));
     const float mix = parameters.getRawParameterValue("mix")->load();
     const std::array<const char*, 4> eqIds { "eqLow", "eqLowMid", "eqHighMid", "eqHigh" };
     const std::array<float, 4> eqFrequencies {{ 90.0f, 300.0f, 1800.0f, 8000.0f }};
