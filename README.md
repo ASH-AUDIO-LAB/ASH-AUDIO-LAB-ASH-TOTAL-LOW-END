@@ -95,3 +95,7 @@ Layer delay can now run free in milliseconds or synchronise to host tempo using 
 The master output now includes four serial processing slots. Each slot can be set independently to **Bypass, Saturation, Low-pass, High-pass, or Echo**. The order is the order of the four slots, so moving a module means assigning it to a different slot; the audio callback executes that order on the live signal. Slot selections are saved with the host state and ASH presets. Echo uses the existing delay-time and feedback controls. The chain is applied after the generated/dry blend and before the four-band master EQ, leaving the per-layer synthesis, filtering, saturation, delay sends and reverb sends intact.
 
 The four slots are intentionally lightweight: one-pole filters, bounded delay buffers allocated during prepareToPlay, and a simple saturator. No memory allocation or file I/O is performed in the audio callback.
+
+## Industrial editor layout
+
+The editor uses a dark graphite surface with ASH amber accents and a wider 8-column control grid. Controls are visually grouped into four processing areas: Kick/Core, Filters/Master EQ, Drive/Delay, and Space/Modulation. Section accents and tooltips improve navigation without changing parameter IDs, automation mapping, or DSP behavior. The editor opens at 1240 × 1160 to give the rotary controls more room.
