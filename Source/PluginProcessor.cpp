@@ -279,14 +279,20 @@ float ASHTotalLowEndAudioProcessor::processLayerDelay(int layer, float input, fl
 {
     const auto index = static_cast<size_t>(juce::jlimit(0, 5, layer));
     auto& line = layerDelayBuffers[index];
-    if (line.empty() || send <= 0.0001f)
+    if (line.empty())
         return input;
+
     const int size = static_cast<int>(line.size());
     const int delay = juce::jlimit(1, size - 1, delaySamples);
-    const int read = (layerDelayWrite[index] - delay + size) % size;
+    const int write = layerDelayWrite[index];
+    const int read = (write - delay + size) % size;
     const float delayed = line[static_cast<size_t>(read)];
-    line[static_cast<size_t>(layerDelayWrite[index])] = input + delayed * feedback;
-    layerDelayWrite[index] = (layerDelayWrite[index] + 1) % size;
+
+    // Keep the delay clock moving while a send is muted. This prevents a frozen
+    // buffer from reappearing as an old echo when the user re-enables the send.
+    const float excitation = send > 0.0001f ? input : 0.0f;
+    line[static_cast<size_t>(write)] = excitation + delayed * feedback;
+    layerDelayWrite[index] = (write + 1) % size;
     return input + delayed * send;
 }
 
