@@ -402,7 +402,6 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
         addAndMakeVisible(label);
 
         slider.setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
-        slider.setDoubleClickReturnValue(true, 0.0);
         slider.setTooltip(names[static_cast<size_t>(i)]);
         slider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 72, 20);
         slider.setColour(juce::Slider::rotarySliderFillColourId, juce::Colour(0xffe0783e));
