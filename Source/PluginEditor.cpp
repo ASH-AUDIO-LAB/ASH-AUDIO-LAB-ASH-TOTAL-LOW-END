@@ -4,7 +4,7 @@ ASHTotalLowEndAudioProcessorEditor::ASHTotalLowEndAudioProcessorEditor(
     ASHTotalLowEndAudioProcessor& p)
     : AudioProcessorEditor(&p), processor(p)
 {
-    setSize(1180, 1040);
+    setSize(1240, 1160);
     const std::array<const char*, controlCount> ids {
         "kickLevel", "kickDecay", "kickClick", "kickTune",
         "subLevel", "subTune", "bassLevel", "bassTune",
@@ -454,16 +454,37 @@ void ASHTotalLowEndAudioProcessorEditor::paint(juce::Graphics& g)
     const float top = 164.0f;
     const float cellW = static_cast<float>(getWidth() - 54) / columns;
     const float cellH = static_cast<float>(getHeight() - 190) / rows;
+    const std::array<int, 4> sectionStarts { 0, 18, 35, 49 };
+    const std::array<const char*, 4> sectionNames {
+        "01  KICK / CORE", "02  FILTERS / MASTER EQ",
+        "03  DRIVE / DELAY", "04  SPACE / MODULATION"
+    };
+    const std::array<juce::Colour, 4> sectionAccents {
+        juce::Colour(0xffd66a36), juce::Colour(0xffb77a48),
+        juce::Colour(0xff8f694e), juce::Colour(0xffa45b42)
+    };
     for (int i = 0; i < controlCount; ++i)
     {
         const int col = i % columns;
         const int row = i / columns;
         const float x = left + col * cellW;
         const float y = top + row * cellH;
+        int section = (i >= 49) ? 3 : (i >= 35) ? 2 : (i >= 18) ? 1 : 0;
         g.setColour((row % 2 == 0) ? juce::Colour(0xff191e25) : juce::Colour(0xff151a20));
         g.fillRoundedRectangle(x + 2.0f, y + 2.0f, cellW - 5.0f, cellH - 5.0f, 5.0f);
         g.setColour(juce::Colour(0xff292f38));
         g.drawRoundedRectangle(x + 2.0f, y + 2.0f, cellW - 5.0f, cellH - 5.0f, 5.0f, 0.7f);
+        g.setColour(sectionAccents[static_cast<size_t>(section)]);
+        g.fillRoundedRectangle(x + 3.0f, y + 7.0f, 2.0f, cellH - 15.0f, 1.0f);
+        if (i == sectionStarts[static_cast<size_t>(section)])
+        {
+            g.setColour(sectionAccents[static_cast<size_t>(section)]);
+            g.setFont(juce::Font(juce::FontOptions(8.0f, juce::Font::bold)));
+            g.drawText(sectionNames[static_cast<size_t>(section)],
+                       static_cast<int>(x + 9.0f), static_cast<int>(y + 3.0f),
+                       static_cast<int>(cellW - 15.0f), 12, juce::Justification::centredLeft,
+                       true);
+        }
     }
 }
 
@@ -496,7 +517,10 @@ void ASHTotalLowEndAudioProcessorEditor::resized()
         const int row = i / columns;
         const int x = left + col * cellW;
         const int y = top + row * cellH;
-        labels[static_cast<size_t>(i)].setBounds(x + 8, y + 5, cellW - 16, 18);
-        sliders[static_cast<size_t>(i)].setBounds(x + 7, y + 21, cellW - 14, cellH - 25);
+        const bool sectionStart = (i == 0 || i == 18 || i == 35 || i == 49);
+        labels[static_cast<size_t>(i)].setBounds(x + 8, y + (sectionStart ? 17 : 7),
+                                                  cellW - 16, 17);
+        sliders[static_cast<size_t>(i)].setBounds(x + 7, y + (sectionStart ? 34 : 24),
+                                                   cellW - 14, cellH - (sectionStart ? 38 : 28));
     }
 }
