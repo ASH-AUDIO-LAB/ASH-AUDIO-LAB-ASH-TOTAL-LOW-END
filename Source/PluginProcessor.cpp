@@ -614,7 +614,9 @@ void ASHTotalLowEndAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer
         for (int ch = 0; ch < outputChannels; ++ch)
         {
             const float dry = buffer.getSample(ch, i);
-            float mixed = dry + (wet - dry) * mix;
+            // The engine toggle is a true effect bypass: preserve the
+            // incoming signal instead of blending it against a silent synth.
+            float mixed = enabled ? dry + (wet - dry) * mix : dry;
             // Four genuinely serial, user-reorderable master-chain slots.
             for (size_t stage = 0; stage < chainModes.size(); ++stage)
             {
